@@ -40,8 +40,17 @@ async function request(endpoint, options = {}) {
     try {
       const errJson = await response.json();
       if (errJson.message) errorMsg = errJson.message;
+      else if (errJson.mensaje) errorMsg = errJson.mensaje;
     } catch (_) {}
-    throw new Error(errorMsg);
+
+    if (response.status === 401 && !endpoint.startsWith('/auth/login')) {
+      localStorage.removeItem('edunova_current_user');
+      window.dispatchEvent(new CustomEvent('edunova:unauthorized'));
+    }
+
+    const err = new Error(errorMsg);
+    err.status = response.status;
+    throw err;
   }
 
   const contentType = response.headers.get('content-type');

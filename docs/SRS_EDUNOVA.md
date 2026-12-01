@@ -4662,3 +4662,26 @@ Este glosario define los términos pedagógicos del Servicio Nacional de Aprendi
 
 ## FIN DEL DOCUMENTO MAESTRO SRS EDUNOVA (RAMA DEV)
 > **Certificación de Autenticidad:** Este documento técnico unificado refleja con exactitud la totalidad del código fuente, controladores, esquemas relacionales de MySQL 8 y servicios implementados en el repositorio de la plataforma EDUNOVA por la aprendiz Anyely Valeria Bautista (Ficha 3413988 - SENA Centro de Formación Industrial).
+
+
+---
+
+## Control de Cambios y Trazabilidad — Sprint 3 (Aplicación Integrada)
+
+**Fecha de sincronización:** 2026-11-30  
+**Rama Git:** `DEV`  
+**Estado:** Aplicación 100% integrada (Frontend React 18 ↔ API REST Express ↔ Prisma ORM ↔ MySQL 8 `edunova_db`)
+
+### 1. Actualizaciones de Arquitectura e Integración (RNF / Seguridad)
+- **Manejo global de expiración de sesión (`401 Unauthorized`):** El servicio HTTP centralizado (`client/src/services/api.js`) intercepta respuestas `401` en rutas protegidas, limpia el token JWT en `localStorage` (`edunova_current_user`) y emite el evento `edunova:unauthorized`. El componente raíz (`client/src/App.jsx`) redirige automáticamente a la vista de autenticación (`<Auth />`).
+- **Propagación de códigos de estado HTTP:** Los errores de red/API propagan `err.status` (`401`, `403`, `404`, `500`) para un manejo granular en los 15 módulos de la interfaz.
+
+### 2. Reglas de Negocio y Validaciones Verificadas (RF / Matriz CRUD)
+- **Matrícula sin duplicados (`HU-11`):** El endpoint `POST /api/academico/fichas/:id_curso/matricular` rechaza inscripciones duplicadas del mismo aprendiz en la misma ficha (`400`/`409`).
+- **Evidencias y Versionamiento (`M2`):** `POST /api/evidencias` valida obligatoriamente `id_curso` y `nombre`. `POST /api/evidencias/:id_evidencia/entregar` genera versiones progresivas (`v1`, `v2`...) y bloquea entregas adicionales cuando la evidencia ya fue evaluada como `APROBADA`.
+- **RBAC estricto:** `verifyToken` + `requireRole(...)` validado en rutas administrativas e instructor (`403 Forbidden` para roles no autorizados).
+
+### 3. Evidencia de Pruebas de Integración (Sprint 3)
+- **Suite E2E (`sprint3/test_sprint3_e2e.js`):** 8/8 pruebas aprobadas (0 fallidas).
+- **Suite Funcional (`scripts/test_full_functionality_flows.js`):** 23/23 pruebas aprobadas (0 fallidas).
+- **Suite CSE (`scripts/test_cse_security_consistency.js`):** 11/11 pruebas aprobadas (0 fallidas).

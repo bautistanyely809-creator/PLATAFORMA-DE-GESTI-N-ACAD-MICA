@@ -13,6 +13,12 @@ function App() {
     setCurrentUser(null);
   };
 
+  useEffect(() => {
+    const onUnauthorized = () => handleLogout();
+    window.addEventListener('edunova:unauthorized', onUnauthorized);
+    return () => window.removeEventListener('edunova:unauthorized', onUnauthorized);
+  }, []);
+
   // Si no ha iniciado sesión, es obligatorio autenticarse
   if (!currentUser) {
     return <Auth onLoginSuccess={(user) => setCurrentUser(user)} />;
