@@ -149,6 +149,7 @@ model Aprendiz {
 model Instructor {
   id_instructor   Int                     @id @default(autoincrement())
   id_usuario      Int                     @unique
+  documento       String?                 @unique @db.VarChar(20)
   especialidad    String                  @db.VarChar(100)
   telefono        String?                 @db.VarChar(20)
 
@@ -177,6 +178,8 @@ model Programa {
   id_programa     Int             @id @default(autoincrement())
   nombre          String          @db.VarChar(150)
   codigo          String          @unique @db.VarChar(50)
+  version         String          @default("1.0") @db.VarChar(20)
+  nivel           String          @default("TECNOLOGO") @db.VarChar(50)
   descripcion     String?         @db.Text
   estado          EstadoPrograma  @default(ACTIVO)
   fecha_creacion  DateTime        @default(now())
@@ -191,6 +194,7 @@ model Programa {
 model Curso {
   id_curso        Int                @id @default(autoincrement())
   id_programa     Int
+  codigo          String?            @unique @db.VarChar(50)
   nombre          String             @db.VarChar(150)
   descripcion     String?            @db.Text
   fecha_inicio    DateTime           @db.Date
@@ -216,6 +220,7 @@ model CursoInstructor {
   id_curso_instructor Int         @id @default(autoincrement())
   id_curso            Int
   id_instructor       Int
+  rol_docente         String      @default("TITULAR") @db.VarChar(50)
   fecha_asignacion    DateTime    @default(now())
 
   curso               Curso       @relation(fields: [id_curso], references: [id_curso], onDelete: Cascade)

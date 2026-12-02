@@ -13,10 +13,14 @@ import {
   AlertCircle,
   Terminal,
   KeyRound,
-  RotateCcw
+  RotateCcw,
+  Sun,
+  Moon
 } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 
 export default function Auth({ onLoginSuccess }) {
+  const { theme, toggleTheme } = useTheme();
   const [mode, setMode] = useState('login'); // 'login' | 'registro' | 'recuperar'
   const [selectedRole, setSelectedRole] = useState('APRENDIZ');
   const [showPassword, setShowPassword] = useState(false);
@@ -249,25 +253,41 @@ export default function Auth({ onLoginSuccess }) {
     <div className="min-h-screen bg-[#101010] text-[#eeeeee] flex flex-col justify-between font-sans antialiased selection:bg-[#eeeeee] selection:text-[#101010]">
       
       {/* Encabezado Superior */}
-      <header className="h-16 px-6 border-b border-[#3d3a39] flex items-center justify-between">
+      <header className="h-16 px-6 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-[3px] bg-[#1d1a18] border border-[#3d3a39] flex items-center justify-center font-bold text-[#ee6018]">
-            E
+          <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold overflow-hidden shadow-sm">
+            <img
+              src="/edunova-logo.png"
+              alt="EDUNOVA"
+              className="w-full h-full object-cover"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+                e.currentTarget.parentElement.textContent = 'E';
+              }}
+            />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-xs uppercase tracking-wider text-[#eeeeee]">EDUNOVA // SISTEMA ACADÉMICO</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#ee6018] animate-pulse"></span>
-            </div>
-            <p className="font-mono text-[10px] text-[#8a8380] uppercase">
-              Sistema de Gestión Académica · Versión 2.1
+            <span className="font-display text-sm font-bold tracking-tight text-[var(--text-primary)] block">EDUNOVA</span>
+            <p className="text-[11px] text-[var(--text-secondary)]">
+              Plataforma Educativa Institucional · SENA
             </p>
           </div>
         </div>
 
-        <div className="hidden sm:flex items-center gap-2 font-mono text-[11px] text-[#8a8380] uppercase px-3 py-1 rounded-[3px] border border-[#3d3a39]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#a0ca92]"></span>
-          <span>Centro de Formación Industrial · SENA Huila</span>
+        <div className="flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-2 text-xs text-[var(--text-secondary)] px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-2)]">
+            <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>Centro de Formación Industrial · Huila</span>
+          </div>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            title={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            className="p-2 rounded-lg bg-[var(--bg-surface-2)] hover:bg-[var(--bg-hover)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+          >
+            {theme === 'dark' ? <Sun size={16} className="text-amber-400" /> : <Moon size={16} className="text-slate-700" />}
+          </button>
         </div>
       </header>
 
@@ -283,8 +303,8 @@ export default function Auth({ onLoginSuccess }) {
                 <span>Seleccionar Rol de Destino</span>
               </div>
 
-              <h2 className="text-2xl font-normal tracking-tight text-[#eeeeee]">
-                Puerta de Acceso // Control
+              <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+                Portal de Acceso Institucional
               </h2>
 
               <p className="text-xs text-[#8a8380] leading-relaxed">

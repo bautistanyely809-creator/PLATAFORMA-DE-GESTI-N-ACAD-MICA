@@ -183,7 +183,7 @@ exports.asignarInstructorAFicha = async (req, res) => {
     // Validar si ya está asignado (evitar duplicados)
     const asignacionPrevia = await prisma.cursoInstructor.findUnique({
       where: {
-        id_curso_id_instructor: {
+        uk_curso_instructor: {
           id_curso: Number(id_curso),
           id_instructor: Number(id_instructor)
         }
@@ -207,11 +207,12 @@ exports.asignarInstructorAFicha = async (req, res) => {
     });
 
     // Notificación interna
-    await NotificationService.notifyUser(
+    await NotificationService.notificarUsuario(
       asignacion.instructor.id_usuario,
-      'ASIGNACION_FICHA',
-      `Ha sido asignado como docente ${rol_docente || 'TITULAR'} a la ficha ${asignacion.curso.codigo} (${asignacion.curso.nombre}).`,
-      id_curso
+      'Asignación a Ficha Formativa',
+      `Ha sido asignado como docente ${rol_docente || 'TITULAR'} a la ficha ${asignacion.curso.codigo || ''} (${asignacion.curso.nombre}).`,
+      'ANUNCIO',
+      '/dashboard?tab=academico'
     );
 
     res.status(201).json({
@@ -249,7 +250,7 @@ exports.matricularAprendizEnFicha = async (req, res) => {
     // Validar matrícula duplicada
     const matriculaExistente = await prisma.inscripcion.findUnique({
       where: {
-        id_aprendiz_id_curso: {
+        uk_aprendiz_curso: {
           id_aprendiz: Number(id_aprendiz),
           id_curso: Number(id_curso)
         }
@@ -274,11 +275,12 @@ exports.matricularAprendizEnFicha = async (req, res) => {
     });
 
     // Notificación al aprendiz
-    await NotificationService.notifyUser(
+    await NotificationService.notificarUsuario(
       inscripcion.aprendiz.id_usuario,
-      'MATRICULA_EXITOSA',
-      `Ha sido matriculado exitosamente en la ficha ${inscripcion.curso.codigo} - ${inscripcion.curso.nombre}.`,
-      id_curso
+      'Matrícula Exitosa',
+      `Ha sido matriculado exitosamente en la ficha ${inscripcion.curso.codigo || ''} - ${inscripcion.curso.nombre}.`,
+      'ANUNCIO',
+      '/dashboard?tab=competencias'
     );
 
     res.status(201).json({

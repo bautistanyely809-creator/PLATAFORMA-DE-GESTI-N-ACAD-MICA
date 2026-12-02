@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Auth from './components/Auth';
 import Dashboard from './components/Dashboard';
+import { ThemeProvider } from './context/ThemeContext';
 
 function App() {
   const [currentUser, setCurrentUser] = useState(() => {
@@ -21,14 +22,20 @@ function App() {
 
   // Si no ha iniciado sesión, es obligatorio autenticarse
   if (!currentUser) {
-    return <Auth onLoginSuccess={(user) => setCurrentUser(user)} />;
+    return (
+      <ThemeProvider>
+        <Auth onLoginSuccess={(user) => setCurrentUser(user)} />
+      </ThemeProvider>
+    );
   }
 
   // Una vez autenticado, accede al sistema completo
   return (
-    <div className="min-h-screen">
-      <Dashboard currentUser={currentUser} onLogout={handleLogout} />
-    </div>
+    <ThemeProvider>
+      <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+        <Dashboard currentUser={currentUser} onLogout={handleLogout} />
+      </div>
+    </ThemeProvider>
   );
 }
 
