@@ -326,3 +326,34 @@ exports.evaluarEntrega = async (req, res) => {
   }
 };
 
+exports.actualizarAula = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { nombre, descripcion, estado } = req.body;
+    const aula = await prisma.aulaVirtual.update({
+      where: { id_aula: Number(id) },
+      data: {
+        ...(nombre && { nombre }),
+        ...(descripcion !== undefined && { descripcion }),
+        ...(estado && { estado })
+      }
+    });
+    res.json({ message: 'Aula virtual actualizada', aula });
+  } catch (error) {
+    res.status(500).json({ message: 'Error al actualizar aula', error: error.message });
+  }
+};
+
+exports.eliminarAula = async (req, res) => {
+  try {
+    const { id } = req.params;
+    await prisma.aulaVirtual.update({
+      where: { id_aula: Number(id) },
+      data: { eliminado_en: new Date(), estado: 'INACTIVO' }
+    });
+    res.json({ message: 'Aula virtual archivada lógicamente' });
+  } catch (error) {
+    res.status(500).json({ message: 'Error al eliminar aula', error: error.message });
+  }
+};
+

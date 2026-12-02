@@ -9,7 +9,9 @@ import {
   Calendar, 
   RefreshCw,
   UserCheck,
-  Award
+  Award,
+  Edit3,
+  Trash2
 } from 'lucide-react';
 
 export default function RecuperacionesModule({ user }) {
@@ -26,6 +28,7 @@ export default function RecuperacionesModule({ user }) {
   // Selecciones
   const [selectedRecuperacion, setSelectedRecuperacion] = useState(null);
   const [selectedPendiente, setSelectedPendiente] = useState(null);
+  const [editingRecId, setEditingRecId] = useState(null);
 
   // Formularios
   const [asignarForm, setAsignarForm] = useState({
@@ -72,12 +75,23 @@ export default function RecuperacionesModule({ user }) {
   const handleAsignar = async (e) => {
     e.preventDefault();
     try {
-      await api.recuperaciones.asignar({
-        ...asignarForm,
-        id_instructor: 2
-      });
-      setStatusMsg('✅ Plan de recuperación asignado exitosamente y notificado al aprendiz.');
+      if (editingRecId) {
+        await api.recuperaciones.actualizar(editingRecId, {
+          actividad_refuerzo: asignarForm.actividad_refuerzo,
+          fecha_inicio: asignarForm.fecha_inicio,
+          fecha_limite: asignarForm.fecha_limite
+        });
+        setStatusMsg('✅ Plan de recuperación actualizado en MySQL.');
+      } else {
+        await api.recuperaciones.asignar({
+          ...asignarForm,
+          id_instructor: 2
+        });
+        setStatusMsg('✅ Plan de recuperación asignado exitosamente y notificado al aprendiz.');
+        window.dispatchEvent(new CustomEvent('edunova:notifications_updated'));
+      }
       setAsignarModalOpen(false);
+      setEditingRecId(null);
       loadData();
       setTimeout(() => setStatusMsg(''), 4000);
     } catch (err) {
@@ -242,13 +256,45 @@ export default function RecuperacionesModule({ user }) {
                           <span>Entregar Trabajo</span>
                         </button>
                       )}
-                      {(user.rol === 'INSTRUCTOR' || user.rol === 'ADMIN') && rec.estado !== 'SUPERADA' && (
-                        <button
-                          onClick={() => { setSelectedRecuperacion(rec); setEvaluarModalOpen(true); }}
-                          className="px-3 py-1 bg-[#fafafa] hover:bg-white text-[#101010] rounded-[3px] text-xs font-mono font-medium transition-colors"
-                        >
-                          Evaluar Plan
-                        </button>
+                      {(user.rol === 'INSTRUCTOR' || user.rol === 'ADMIN') && (
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            onClick={() => {
+                              setEditingRecId(rec.id_recuperacion);
+                              setAsignarForm({
+                                id_inscripcion: rec.id_inscripcion,
+                                id_rap: rec.id_rap,
+                                actividad_refuerzo: rec.actividad_refuerzo,
+                                fecha_inicio: rec.fecha_inicio ? new Date(rec.fecha_inicio).toISOString().split('T')[0] : '',
+                                fecha_limite: rec.fecha_limite ? new Date(rec.fecha_limite).toISOString().split('T')[0] : ''
+                              });
+                              setAsignarModalOpen(true);
+                            }}
+                            className="p-1.5 bg-[#101010] border border-[#3d3a39] rounded-[3px] text-[#eeeeee]"
+                            title="Editar plan"
+                          >
+                            <Edit3 size={12} />
+                          </button>
+                          <button
+                            onClick={async () => {
+                              if (!window.confirm('¿Archivar este plan de mejoramiento?')) return;
+                              await api.recuperaciones.eliminar(rec.id_recuperacion);
+                              loadData();
+                            }}
+                            className="p-1.5 bg-[#101010] border border-[#3d3a39] rounded-[3px] text-[#ee6018]"
+                            title="Eliminar lógicamente"
+                          >
+                            <Trash2 size={12} />
+                          </button>
+                          {rec.estado !== 'SUPERADA' && (
+                            <button
+                              onClick={() => { setSelectedRecuperacion(rec); setEvaluarModalOpen(true); }}
+                              className="px-3 py-1 bg-[#fafafa] hover:bg-white text-[#101010] rounded-[3px] text-xs font-mono font-medium transition-colors"
+                            >
+                              Evaluar Plan
+                            </button>
+                          )}
+                        </div>
                       )}
                     </div>
                   </div>

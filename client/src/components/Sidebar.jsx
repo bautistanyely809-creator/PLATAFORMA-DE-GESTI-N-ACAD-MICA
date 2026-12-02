@@ -23,6 +23,7 @@ import {
   FileText,
   Layers
 } from 'lucide-react';
+import { RoleAvatar, RoleBadge } from './RoleBadge';
 
 export default function Sidebar({ 
   activeTab, 
@@ -292,18 +293,14 @@ export default function Sidebar({
               onClick={() => setShowProfileMenu(!showProfileMenu)}
               className={`flex items-center gap-2.5 rounded-[3px] hover:bg-[#1d1a18] p-1.5 transition-all text-left flex-1 min-w-0 ${isCollapsed ? 'justify-center' : ''}`}
             >
-              <div className="w-8 h-8 rounded-[3px] bg-[#1d1a18] border border-[#3d3a39] text-[#eeeeee] font-mono text-xs flex items-center justify-center shrink-0">
-                {initials}
-              </div>
+              <RoleAvatar rol={user?.rol} size="md" />
 
               {!isCollapsed && (
                 <div className="truncate">
                   <p className="text-xs text-[#eeeeee] font-normal truncate">
                     {user?.nombre} {user?.apellido}
                   </p>
-                  <p className="font-mono text-[10px] text-[#8a8380] uppercase truncate">
-                    {user?.rol || 'APRENDIZ'}
-                  </p>
+                  <RoleBadge rol={user?.rol} className="mt-0.5 !py-0 !px-1.5 !text-[9px]" />
                 </div>
               )}
             </button>

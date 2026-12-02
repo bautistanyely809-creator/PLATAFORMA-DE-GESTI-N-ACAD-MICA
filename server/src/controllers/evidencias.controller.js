@@ -1,6 +1,21 @@
 const { PrismaClient } = require('@prisma/client');
+const fs = require('fs');
+const path = require('path');
 const NotificationService = require('../services/notification.service');
 const prisma = new PrismaClient();
+
+function saveUploadedBase64File(archivo_nombre, archivo_base64, prefix = 'evidencia') {
+  if (!archivo_base64 || !archivo_nombre) return null;
+  const uploadDir = path.join(__dirname, '../../uploads/evidencias');
+  if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+  }
+  const safeName = archivo_nombre.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const fileName = `${prefix}_${Date.now()}_${safeName}`;
+  const base64Data = archivo_base64.includes(',') ? archivo_base64.split(',')[1] : archivo_base64;
+  fs.writeFileSync(path.join(uploadDir, fileName), Buffer.from(base64Data, 'base64'));
+  return `/uploads/evidencias/${fileName}`;
+}
 
 // 1. Listar evidencias de un curso/ficha con entregas y RAP
 exports.getEvidenciasPorCurso = async (req, res) => {
@@ -8,7 +23,7 @@ exports.getEvidenciasPorCurso = async (req, res) => {
     const { id_curso } = req.params;
     const { estado } = req.query;
 
-    const where = { id_curso: Number(id_curso) };
+    const where = { id_curso: Number(id_curso), eliminado_en: null };
     if (estado) where.estado = estado;
 
     const evidencias = await prisma.evidencia.findMany({
@@ -100,7 +115,7 @@ exports.crearEvidencia = async (req, res) => {
 exports.entregarEvidencia = async (req, res) => {
   try {
     const { id_evidencia } = req.params;
-    const { id_inscripcion, archivo_nombre, archivo_url, comentario_aprendiz } = req.body;
+    const { id_inscripcion, archivo_nombre, archivo_url, archivo_base64, comentario_aprendiz } = req.body;
 
     if (!id_inscripcion) {
       return res.status(400).json({ message: 'La inscripción del aprendiz es obligatoria' });
@@ -108,9 +123,9 @@ exports.entregarEvidencia = async (req, res) => {
 
     // HU-16: Bloqueo de extensiones peligrosas y validación de seguridad
     const archivoStr = archivo_nombre || archivo_url || '';
-    const extension = archivoStr.split('.').pop().toLowerCase();
+    const extension = archivoStr.includes('.') ? archivoStr.split('.').pop().toLowerCase() : '';
     const extensionesProhibidas = ['exe', 'bat', 'cmd', 'sh', 'php', 'vbs', 'msi', 'ps1', 'scr'];
-    if (extensionesProhibidas.includes(extension)) {
+    if (extension && extensionesProhibidas.includes(extension)) {
       return res.status(400).json({
         message: 'Archivo rechazado: La extensión .' + extension + ' no está permitida por políticas de seguridad.'
       });
@@ -120,13 +135,11 @@ exports.entregarEvidencia = async (req, res) => {
     const evidenciaObj = await prisma.evidencia.findUnique({
       where: { id_evidencia: Number(id_evidencia) }
     });
-    if (!evidenciaObj) {
+    if (!evidenciaObj || evidenciaObj.eliminado_en) {
       return res.status(404).json({ message: 'La evidencia solicitada no existe' });
     }
 
-    // HU-16: Detección automática de ENTREGA_TARDIA
-    const esTardia = evidenciaObj.fecha_limite && new Date() > new Date(evidenciaObj.fecha_limite);
-    const estadoInicial = esTardia ? 'ENTREGA_TARDIA' : 'ENTREGADA';
+    const estadoInicial = 'ENTREGADA';
 
     // Verificar si ya existen entregas previas para calcular la versión
     const entregasPrevias = await prisma.entregaEvidencia.findMany({
@@ -149,13 +162,15 @@ exports.entregarEvidencia = async (req, res) => {
       nuevaVersion = ultimaEntrega.version + 1;
     }
 
+    const savedFileUrl = saveUploadedBase64File(archivo_nombre, archivo_base64, `ev_${id_evidencia}_v${nuevaVersion}`);
+
     const entrega = await prisma.entregaEvidencia.create({
       data: {
         id_evidencia: Number(id_evidencia),
         id_inscripcion: Number(id_inscripcion),
         version: nuevaVersion,
-        archivo_nombre: archivo_nombre || `Entrega_v${nuevaVersion}_Evidencia_${id_evidencia}.zip`,
-        archivo_url: archivo_url || `/uploads/evidencias/evidencia_${id_evidencia}_v${nuevaVersion}.zip`,
+        archivo_nombre: archivo_nombre || (archivo_url ? 'Enlace externo' : `Entrega_v${nuevaVersion}_Evidencia_${id_evidencia}`),
+        archivo_url: savedFileUrl || archivo_url || null,
         comentario_aprendiz,
         estado: estadoInicial,
         fecha_entrega: new Date()
@@ -247,14 +262,15 @@ exports.calificarEntrega = async (req, res) => {
       }
     });
 
-    // Notificar al aprendiz
+    // Notificar al aprendiz con nota y comentario
     const idUsuarioAprendiz = entregaActualizada.inscripcion.aprendiz.id_usuario;
+    const obsTexto = retroalimentacion ? ` Comentario: "${retroalimentacion}"` : '';
     await NotificationService.notificarUsuario(
       idUsuarioAprendiz,
-      `Resultado de Evidencia: ${estado}`,
-      `Tu entrega "${entregaActualizada.evidencia.nombre}" ha sido evaluada con nota ${calificacion} / 5.0. Estado: ${estado}.`,
+      `Evidencia Evaluada: ${estado} (${calificacion}/5.0)`,
+      `Tu entrega "${entregaActualizada.evidencia.nombre}" fue calificada con ${calificacion} / 5.0.${obsTexto}`,
       'CALIFICACION',
-      '/dashboard?tab=calificaciones'
+      '/dashboard?tab=evidencias'
     );
 
     res.json({
@@ -263,6 +279,92 @@ exports.calificarEntrega = async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ message: 'Error al calificar la entrega', error: error.message });
+  }
+};
+
+// 5. Editar actividad/evidencia (Instructor/Admin)
+exports.actualizarEvidencia = async (req, res) => {
+  try {
+    const { id_evidencia } = req.params;
+    const { nombre, descripcion, instrucciones, porcentaje, fecha_limite, estado, id_rap } = req.body;
+    const actualizada = await prisma.evidencia.update({
+      where: { id_evidencia: Number(id_evidencia) },
+      data: {
+        ...(nombre && { nombre }),
+        ...(descripcion !== undefined && { descripcion }),
+        ...(instrucciones !== undefined && { instrucciones }),
+        ...(porcentaje !== undefined && { porcentaje: Number(porcentaje) }),
+        ...(fecha_limite !== undefined && { fecha_limite: fecha_limite ? new Date(fecha_limite) : null }),
+        ...(estado && { estado }),
+        ...(id_rap !== undefined && { id_rap: id_rap ? Number(id_rap) : null })
+      }
+    });
+    res.json({ message: 'Evidencia actualizada exitosamente', evidencia: actualizada });
+  } catch (error) {
+    res.status(500).json({ message: 'Error al actualizar la evidencia', error: error.message });
+  }
+};
+
+// 6. Eliminación lógica de evidencia (SoftDelete)
+exports.eliminarEvidencia = async (req, res) => {
+  try {
+    const { id_evidencia } = req.params;
+    await prisma.evidencia.update({
+      where: { id_evidencia: Number(id_evidencia) },
+      data: { eliminado_en: new Date() }
+    });
+    res.json({ message: 'Evidencia eliminada lógicamente' });
+  } catch (error) {
+    res.status(500).json({ message: 'Error al eliminar la evidencia', error: error.message });
+  }
+};
+
+// 7. Modificar o reemplazar entrega existente del aprendiz (si actividad abierta o en corrección/recuperación)
+exports.editarEntrega = async (req, res) => {
+  try {
+    const { id_entrega } = req.params;
+    const { archivo_nombre, archivo_url, archivo_base64, comentario_aprendiz } = req.body;
+
+    const entregaExistente = await prisma.entregaEvidencia.findUnique({
+      where: { id_entrega: Number(id_entrega) },
+      include: { evidencia: true }
+    });
+    if (!entregaExistente) {
+      return res.status(404).json({ message: 'Entrega no encontrada' });
+    }
+    if (entregaExistente.estado === 'APROBADA') {
+      return res.status(400).json({ message: 'No se puede modificar una entrega que ya fue APROBADA.' });
+    }
+
+    const estaAbierta = !entregaExistente.evidencia.fecha_limite || new Date() <= new Date(entregaExistente.evidencia.fecha_limite);
+    const permiteReenvio = entregaExistente.estado === 'REQUIERE_CORRECCION' || entregaExistente.estado === 'NO_APROBADA';
+    if (!estaAbierta && !permiteReenvio) {
+      return res.status(400).json({ message: 'La fecha límite venció y la actividad no tiene reenvío/recuperación habilitada.' });
+    }
+
+    const archivoStr = archivo_nombre || archivo_url || '';
+    const extension = archivoStr.includes('.') ? archivoStr.split('.').pop().toLowerCase() : '';
+    const extensionesProhibidas = ['exe', 'bat', 'cmd', 'sh', 'php', 'vbs', 'msi', 'ps1', 'scr'];
+    if (extension && extensionesProhibidas.includes(extension)) {
+      return res.status(400).json({ message: `Archivo rechazado: extensión .${extension} no permitida.` });
+    }
+
+    const savedFileUrl = saveUploadedBase64File(archivo_nombre, archivo_base64, `ev_${entregaExistente.id_evidencia}_edit`);
+
+    const actualizada = await prisma.entregaEvidencia.update({
+      where: { id_entrega: Number(id_entrega) },
+      data: {
+        ...(archivo_nombre && { archivo_nombre }),
+        ...(savedFileUrl ? { archivo_url: savedFileUrl } : (archivo_url !== undefined ? { archivo_url } : {})),
+        ...(comentario_aprendiz !== undefined && { comentario_aprendiz }),
+        estado: 'ENTREGADA',
+        fecha_entrega: new Date()
+      }
+    });
+
+    res.json({ message: 'Entrega modificada exitosamente', entrega: actualizada });
+  } catch (error) {
+    res.status(500).json({ message: 'Error al modificar la entrega', error: error.message });
   }
 };
 

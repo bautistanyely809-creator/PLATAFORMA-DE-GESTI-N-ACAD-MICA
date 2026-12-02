@@ -12,23 +12,69 @@ import {
 } from 'lucide-react';
 import { useDebounce } from '../hooks/useDebounce';
 import PerfilModal from './PerfilModal';
+import { RoleAvatar, RoleBadge } from './RoleBadge';
+import { api } from '../services/api';
 
 export default function Header({ user, onLogout, onToggleMobileSidebar, onNavigate, onUserUpdated }) {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showPerfilModal, setShowPerfilModal] = useState(false);
   const [rawQuery, setRawQuery] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [headerAvatar, setHeaderAvatar] = useState(() => localStorage.getItem('edunova_user_avatar') || '');
+  const [notifications, setNotifications] = useState([]);
+  const [totalNoLeidas, setTotalNoLeidas] = useState(0);
+
+  const cargarNotificaciones = async () => {
+    try {
+      if (!user?.id_usuario) return;
+      const res = await api.notificaciones.get(user.id_usuario);
+      setNotifications(res.notificaciones || []);
+      setTotalNoLeidas(res.totalNoLeidas || 0);
+    } catch (_) {}
+  };
 
   useEffect(() => {
-    const handleAvatarUpdate = (e) => {
-      if (e.detail?.emoji) {
-        setHeaderAvatar(e.detail.emoji);
-      }
+    cargarNotificaciones();
+    const timer = setInterval(cargarNotificaciones, 25000);
+    const handler = () => cargarNotificaciones();
+    window.addEventListener('edunova:notifications_updated', handler);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('edunova:notifications_updated', handler);
     };
-    window.addEventListener('edunova_avatar_updated', handleAvatarUpdate);
-    return () => window.removeEventListener('edunova_avatar_updated', handleAvatarUpdate);
-  }, []);
+  }, [user?.id_usuario]);
+
+  const resolverTabDestino = (enlace, categoria) => {
+    if (enlace && enlace.includes('tab=')) {
+      const m = enlace.match(/tab=([a-zA-Z0-9_-]+)/);
+      if (m) return m[1];
+    }
+    const map = {
+      EVIDENCIA: 'evidencias',
+      CALIFICACION: 'evidencias',
+      RECUPERACION: 'recuperaciones',
+      REPORTE: 'perfil360',
+      ALERTA: 'alertas',
+      ASISTENCIA: 'asistencia',
+      CALENDARIO: 'calendario',
+      AULA_VIRTUAL: 'aula',
+      AMBIENTE: 'ambientes',
+      SOLICITUD: 'solicitudes'
+    };
+    return map[categoria] || 'notificaciones';
+  };
+
+  const handleClickNotificacion = async (item) => {
+    try {
+      if (!item.leida) {
+        await api.notificaciones.marcarLeida(item.id_notificacion);
+        setNotifications(prev => prev.map(n => n.id_notificacion === item.id_notificacion ? { ...n, leida: true } : n));
+        setTotalNoLeidas(prev => Math.max(0, prev - 1));
+      }
+    } catch (_) {}
+    setShowNotifications(false);
+    const tab = resolverTabDestino(item.enlace, item.categoria);
+    if (onNavigate) onNavigate(tab);
+  };
 
   // Búsqueda con retardo (Debounce de 300ms)
   const debouncedQuery = useDebounce(rawQuery, 300);
@@ -48,30 +94,6 @@ export default function Header({ user, onLogout, onToggleMobileSidebar, onNaviga
     const q = debouncedQuery.toLowerCase();
     return catalog.filter(item => item.title.toLowerCase().includes(q)).slice(0, 4);
   }, [debouncedQuery]);
-
-  const notifications = [
-    {
-      id: 1,
-      title: 'EVIDENCIA REGISTRADA',
-      desc: '"Prototipo en Figma" verificada y calificada con 4.8 / 5.0 (Aprobada).',
-      time: 'HACE 2 HORAS',
-      accent: 'border-l-2 border-[#a0ca92]'
-    },
-    {
-      id: 2,
-      title: 'SUGERENCIA DE EDUNOVA AI',
-      desc: 'Módulo práctico sugerido para control de errores asíncronos en Axios.',
-      time: 'HACE 5 HORAS',
-      accent: 'border-l-2 border-[#ee6018]'
-    },
-    {
-      id: 3,
-      title: 'VENCIMIENTO PRÓXIMO',
-      desc: 'Entregable 2: Estructura React y Tailwind vence en 4 días.',
-      time: 'AYER',
-      accent: 'border-l-2 border-[#8a8380]'
-    }
-  ];
 
   return (
     <header className="h-16 px-4 sm:px-6 bg-[#101010] border-b border-[#3d3a39] flex items-center justify-between shrink-0">
@@ -150,12 +172,16 @@ export default function Header({ user, onLogout, onToggleMobileSidebar, onNaviga
         {/* Notificaciones */}
         <div className="relative">
           <button 
-            onClick={() => setShowNotifications(!showNotifications)}
+            onClick={() => { setShowNotifications(!showNotifications); cargarNotificaciones(); }}
             title="Centro de notificaciones"
             className="p-1.5 rounded-[3px] bg-[#1d1a18] hover:bg-[#24211f] text-[#8a8380] hover:text-[#eeeeee] border border-[#3d3a39] transition-colors relative"
           >
             <Bell size={15} />
-            <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-[#ee6018]"></span>
+            {totalNoLeidas > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#ee6018] text-[#101010] font-mono text-[9px] font-bold flex items-center justify-center">
+                {totalNoLeidas > 9 ? '9+' : totalNoLeidas}
+              </span>
+            )}
           </button>
 
           {showNotifications && (
@@ -163,10 +189,10 @@ export default function Header({ user, onLogout, onToggleMobileSidebar, onNaviga
               <div className="flex items-center justify-between pb-2 border-b border-[#3d3a39]">
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-xs uppercase tracking-wider text-[#eeeeee]">
-                    Novedades y Telemetría
+                    Notificaciones en Vivo
                   </span>
                   <span className="font-mono text-[10px] bg-[#ee6018]/15 text-[#ee6018] px-1.5 py-0.5 rounded-[3px] border border-[#ee6018]/30">
-                    3 Nuevas
+                    {totalNoLeidas} Nuevas
                   </span>
                 </div>
                 <button 
@@ -178,24 +204,27 @@ export default function Header({ user, onLogout, onToggleMobileSidebar, onNaviga
               </div>
 
               <div className="space-y-1.5 max-h-72 overflow-y-auto">
-                {notifications.map((item) => (
-                  <div 
-                    key={item.id}
-                    className={`p-2.5 bg-[#101010] hover:bg-[#151515] rounded-[3px] border border-[#3d3a39] space-y-1 ${item.accent}`}
+                {notifications.length === 0 ? (
+                  <p className="text-xs text-[#8a8380] py-4 text-center font-mono">Sin notificaciones recientes.</p>
+                ) : notifications.slice(0, 8).map((item) => (
+                  <button 
+                    key={item.id_notificacion}
+                    onClick={() => handleClickNotificacion(item)}
+                    className={`w-full text-left p-2.5 bg-[#101010] hover:bg-[#151515] rounded-[3px] border border-[#3d3a39] space-y-1 transition-colors ${!item.leida ? 'border-l-2 border-l-[#ee6018]' : 'opacity-75'}`}
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-[10px] text-[#eeeeee] uppercase tracking-wide">
-                        {item.title}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] text-[#eeeeee] uppercase tracking-wide truncate">
+                        {item.titulo}
                       </span>
-                      <span className="font-mono text-[10px] text-[#8a8380] flex items-center gap-1">
+                      <span className="font-mono text-[10px] text-[#8a8380] flex items-center gap-1 shrink-0">
                         <Clock size={10} />
-                        {item.time}
+                        {new Date(item.fecha_creacion).toLocaleDateString()}
                       </span>
                     </div>
-                    <p className="text-xs text-[#8a8380] leading-snug">
-                      {item.desc}
+                    <p className="text-xs text-[#8a8380] leading-snug line-clamp-2">
+                      {item.mensaje}
                     </p>
-                  </div>
+                  </button>
                 ))}
               </div>
 
@@ -216,17 +245,13 @@ export default function Header({ user, onLogout, onToggleMobileSidebar, onNaviga
             title="Ver y editar perfil (HU-04)"
             className="flex items-center gap-2 hover:opacity-80 transition-opacity"
           >
-            <div className="w-7 h-7 rounded-[3px] bg-[#1d1a18] border border-[#3d3a39] text-[#eeeeee] flex items-center justify-center font-mono text-sm font-normal">
-              {headerAvatar || `${user?.nombre?.charAt(0) || 'U'}${user?.apellido?.charAt(0) || ''}`}
-            </div>
+            <RoleAvatar rol={user?.rol} size="sm" />
             
             <div className="hidden lg:block text-left">
-              <p className="text-xs text-[#eeeeee] font-normal leading-tight truncate max-w-[110px]">
+              <p className="text-xs text-[#eeeeee] font-normal leading-tight truncate max-w-[120px]">
                 {user?.nombre}
               </p>
-              <p className="font-mono text-[10px] text-[#8a8380] uppercase leading-tight">
-                {user?.rol || 'APRENDIZ'}
-              </p>
+              <RoleBadge rol={user?.rol} showEmoji={false} className="mt-0.5 !py-0 !px-1 !text-[9px]" />
             </div>
           </button>
 

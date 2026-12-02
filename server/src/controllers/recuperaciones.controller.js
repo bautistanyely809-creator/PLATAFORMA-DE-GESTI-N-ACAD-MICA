@@ -8,7 +8,7 @@ exports.getRecuperacionesAprendiz = async (req, res) => {
     const { id_inscripcion } = req.params;
 
     const recuperaciones = await prisma.recuperacion.findMany({
-      where: { id_inscripcion: Number(id_inscripcion) },
+      where: { id_inscripcion: Number(id_inscripcion), eliminado_en: null },
       include: {
         rap: {
           include: { competencia: true }
@@ -54,7 +54,8 @@ exports.getRecuperacionesFicha = async (req, res) => {
     // Procesos de recuperación activos
     const recuperaciones = await prisma.recuperacion.findMany({
       where: {
-        inscripcion: { id_curso: Number(id_curso) }
+        inscripcion: { id_curso: Number(id_curso) },
+        eliminado_en: null
       },
       include: {
         inscripcion: {
@@ -269,6 +270,41 @@ exports.evaluarRecuperacion = async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ message: 'Error al evaluar recuperación', error: error.message });
+  }
+};
+
+// 6. Editar plan de mejoramiento / recuperación
+exports.actualizarRecuperacion = async (req, res) => {
+  try {
+    const { id_recuperacion } = req.params;
+    const { actividad_refuerzo, fecha_inicio, fecha_limite, estado, observacion } = req.body;
+    const actualizada = await prisma.recuperacion.update({
+      where: { id_recuperacion: Number(id_recuperacion) },
+      data: {
+        ...(actividad_refuerzo && { actividad_refuerzo }),
+        ...(fecha_inicio && { fecha_inicio: new Date(fecha_inicio) }),
+        ...(fecha_limite && { fecha_limite: new Date(fecha_limite) }),
+        ...(estado && { estado }),
+        ...(observacion !== undefined && { observacion })
+      }
+    });
+    res.json({ message: 'Plan de mejoramiento actualizado', recuperacion: actualizada });
+  } catch (error) {
+    res.status(500).json({ message: 'Error al actualizar plan de mejoramiento', error: error.message });
+  }
+};
+
+// 7. Eliminación lógica de plan de mejoramiento
+exports.eliminarRecuperacion = async (req, res) => {
+  try {
+    const { id_recuperacion } = req.params;
+    await prisma.recuperacion.update({
+      where: { id_recuperacion: Number(id_recuperacion) },
+      data: { eliminado_en: new Date() }
+    });
+    res.json({ message: 'Plan de mejoramiento eliminado lógicamente' });
+  } catch (error) {
+    res.status(500).json({ message: 'Error al eliminar plan de mejoramiento', error: error.message });
   }
 };
 

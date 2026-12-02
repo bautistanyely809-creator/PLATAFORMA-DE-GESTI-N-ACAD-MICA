@@ -10,28 +10,94 @@ import {
   FileText,
   Building,
   User,
-  Calendar
+  Calendar,
+  Sparkles,
+  Send,
+  Edit3,
+  Trash2
 } from 'lucide-react';
+import { getRoleEmoji } from '../../utils/roleIdentity';
 
 export default function ReportesModule({ user }) {
   const [loading, setLoading] = useState(true);
   const [reporteAprendiz, setReporteAprendiz] = useState(null);
   const [reporteFicha, setReporteFicha] = useState(null);
   const [tipoReporte, setTipoReporte] = useState(user.rol === 'APRENDIZ' ? 'aprendiz' : 'ficha');
+  const [aprendicesLista, setAprendicesLista] = useState([]);
+  const [instructorReportes, setInstructorReportes] = useState([]);
+  const [editingRepId, setEditingRepId] = useState(null);
+  const [aiGenerando, setAiGenerando] = useState(false);
+  const [repMsg, setRepMsg] = useState('');
+  const [repForm, setRepForm] = useState({
+    id_aprendiz: 1,
+    titulo: '',
+    contenido: '',
+    recomendaciones: '',
+    calificacion_general: 'SOBRESALIENTE',
+    tipo: 'MANUAL'
+  });
 
   const loadData = async () => {
     try {
       setLoading(true);
-      const [apRes, fichaRes] = await Promise.all([
+      const [apRes, fichaRes, repsRes] = await Promise.all([
         api.reportes.getReporteAprendiz(1),
-        api.reportes.getReporteFicha(1)
+        api.reportes.getReporteFicha(1),
+        api.reportes.getInstructorReportes().catch(() => [])
       ]);
       setReporteAprendiz(apRes);
       setReporteFicha(fichaRes);
+      setInstructorReportes(Array.isArray(repsRes) ? repsRes : []);
+      if (user.rol !== 'APRENDIZ') {
+        const aps = await api.perfil360.getAprendicesFicha(1).catch(() => []);
+        setAprendicesLista(Array.isArray(aps) ? aps : []);
+      }
     } catch (err) {
       console.error(err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleGenerarConAI = async () => {
+    try {
+      setAiGenerando(true);
+      const apObj = aprendicesLista.find(a => a.id_aprendiz === Number(repForm.id_aprendiz));
+      const nombreAp = apObj?.usuario ? `${apObj.usuario.nombre} ${apObj.usuario.apellido}` : 'el aprendiz';
+      const aiRes = await api.ai.consultar({
+        mensaje: `Genera un informe académico individual breve, profesional y constructivo para ${nombreAp}, con recomendaciones de mejora y seguimiento en competencias ADSO.`
+      });
+      setRepForm(prev => ({
+        ...prev,
+        titulo: prev.titulo || `Informe Académico Integral — ${nombreAp}`,
+        contenido: aiRes.respuesta || aiRes.response || 'Desempeño académico en seguimiento continuo según evidencias y asistencia registradas.',
+        recomendaciones: prev.recomendaciones || 'Mantener la entrega oportuna de evidencias y participar en las tutorías de refuerzo.',
+        tipo: 'IA'
+      }));
+    } catch (err) {
+      alert('No se pudo generar con EDUNOVA AI: ' + err.message);
+    } finally {
+      setAiGenerando(false);
+    }
+  };
+
+  const handleGuardarReporteInstructor = async (e) => {
+    e.preventDefault();
+    try {
+      if (editingRepId) {
+        await api.reportes.actualizarInstructorReporte(editingRepId, repForm);
+        setRepMsg('✅ Reporte individual actualizado.');
+      } else {
+        await api.reportes.crearInstructorReporte(repForm);
+        setRepMsg('✅ Reporte enviado al estudiante y notificado en tiempo real.');
+        window.dispatchEvent(new CustomEvent('edunova:notifications_updated'));
+      }
+      setEditingRepId(null);
+      setRepForm({ id_aprendiz: 1, titulo: '', contenido: '', recomendaciones: '', calificacion_general: 'SOBRESALIENTE', tipo: 'MANUAL' });
+      loadData();
+      setTimeout(() => setRepMsg(''), 4000);
+    } catch (err) {
+      alert(err.message);
     }
   };
 
@@ -119,6 +185,162 @@ export default function ReportesModule({ user }) {
           Dossier Consolidado (Ficha ADSO)
         </button>
       </div>
+
+      {/* Sección: Emitir Reporte Individual al Estudiante (Instructor / Admin) */}
+      {(user.rol === 'INSTRUCTOR' || user.rol === 'ADMIN') && (
+        <div className="bg-[#1d1a18] p-6 rounded-[10px] border border-[#3d3a39] space-y-4 print:hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#3d3a39] pb-3">
+            <div>
+              <h3 className="text-sm font-mono text-[#eeeeee] flex items-center gap-2">
+                <span>{getRoleEmoji('INSTRUCTOR')}</span>
+                <span>REPORTES E INFORMES INDIVIDUALES AL ESTUDIANTE</span>
+              </h3>
+              <p className="text-xs text-[#8c8682]">Redacta manualmente o apoya con M7. EDUNOVA AI y envía directamente al perfil del aprendiz.</p>
+            </div>
+            <button
+              type="button"
+              onClick={handleGenerarConAI}
+              disabled={aiGenerando}
+              className="px-3 py-1.5 bg-[#101010] hover:bg-[#24211f] text-[#ee6018] border border-[#ee6018]/40 rounded-[3px] font-mono text-xs flex items-center gap-1.5 self-start"
+            >
+              <Sparkles size={13} />
+              <span>{aiGenerando ? 'Generando con IA...' : 'Generar Borrador con EDUNOVA AI'}</span>
+            </button>
+          </div>
+
+          {repMsg && (
+            <div className="p-2.5 bg-[#101010] border border-[#a0ca92] text-[#a0ca92] text-xs font-mono rounded-[3px]">{repMsg}</div>
+          )}
+
+          <form onSubmit={handleGuardarReporteInstructor} className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
+            <div>
+              <label className="block text-[#8c8682] mb-1">Estudiante Destinatario:</label>
+              <select
+                value={repForm.id_aprendiz}
+                onChange={e => setRepForm({ ...repForm, id_aprendiz: Number(e.target.value) })}
+                className="w-full bg-[#101010] border border-[#3d3a39] rounded-[3px] p-2 text-[#eeeeee]"
+              >
+                {aprendicesLista.length === 0 ? (
+                  <option value={1}>Aprendiz #1</option>
+                ) : aprendicesLista.map(a => (
+                  <option key={a.id_aprendiz} value={a.id_aprendiz}>
+                    {getRoleEmoji('APRENDIZ')} {a.usuario?.nombre} {a.usuario?.apellido} ({a.documento})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-[#8c8682] mb-1">Valoración General:</label>
+              <select
+                value={repForm.calificacion_general}
+                onChange={e => setRepForm({ ...repForm, calificacion_general: e.target.value })}
+                className="w-full bg-[#101010] border border-[#3d3a39] rounded-[3px] p-2 text-[#eeeeee]"
+              >
+                <option value="SOBRESALIENTE">SOBRESALIENTE</option>
+                <option value="APROBADO">APROBADO</option>
+                <option value="EN_SEGUIMIENTO">EN SEGUIMIENTO</option>
+                <option value="REQUIERE_REFUERZO">REQUIERE REFUERZO</option>
+              </select>
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-[#8c8682] mb-1">Título del Informe:</label>
+              <input
+                type="text"
+                required
+                placeholder="Ej: Seguimiento Académico Primer Corte"
+                value={repForm.titulo}
+                onChange={e => setRepForm({ ...repForm, titulo: e.target.value })}
+                className="w-full bg-[#101010] border border-[#3d3a39] rounded-[3px] p-2 text-[#eeeeee]"
+              />
+            </div>
+            <div>
+              <label className="block text-[#8c8682] mb-1">Observaciones y Análisis:</label>
+              <textarea
+                rows="3"
+                required
+                value={repForm.contenido}
+                onChange={e => setRepForm({ ...repForm, contenido: e.target.value })}
+                className="w-full bg-[#101010] border border-[#3d3a39] rounded-[3px] p-2 text-[#eeeeee]"
+              />
+            </div>
+            <div>
+              <label className="block text-[#8c8682] mb-1">Recomendaciones Pedagógicas:</label>
+              <textarea
+                rows="3"
+                value={repForm.recomendaciones}
+                onChange={e => setRepForm({ ...repForm, recomendaciones: e.target.value })}
+                className="w-full bg-[#101010] border border-[#3d3a39] rounded-[3px] p-2 text-[#eeeeee]"
+              />
+            </div>
+            <div className="md:col-span-2 flex justify-end gap-2">
+              {editingRepId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingRepId(null);
+                    setRepForm({ id_aprendiz: 1, titulo: '', contenido: '', recomendaciones: '', calificacion_general: 'SOBRESALIENTE', tipo: 'MANUAL' });
+                  }}
+                  className="px-3 py-1.5 border border-[#3d3a39] text-[#8c8682] rounded-[3px]"
+                >
+                  Cancelar Edición
+                </button>
+              )}
+              <button type="submit" className="px-4 py-1.5 bg-[#fafafa] text-[#101010] font-medium rounded-[3px] flex items-center gap-1.5">
+                <Send size={13} className="text-[#ee6018]" />
+                <span>{editingRepId ? 'Actualizar Reporte' : 'Enviar Reporte al Estudiante'}</span>
+              </button>
+            </div>
+          </form>
+
+          {instructorReportes.length > 0 && (
+            <div className="pt-3 border-t border-[#3d3a39] space-y-2">
+              <span className="text-[10px] font-mono text-[#8c8682] uppercase">Reportes Emitidos Recientemente ({instructorReportes.length}):</span>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                {instructorReportes.slice(0, 6).map(r => (
+                  <div key={r.id_reporte} className="bg-[#101010] border border-[#3d3a39] p-3 rounded-[4px] flex items-start justify-between gap-2 text-xs">
+                    <div>
+                      <p className="text-[#eeeeee] font-medium">{r.titulo}</p>
+                      <p className="text-[11px] text-[#8c8682] font-mono">
+                        Para: {getRoleEmoji('APRENDIZ')} {r.aprendiz?.usuario?.nombre} {r.aprendiz?.usuario?.apellido} · {r.tipo}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        onClick={() => {
+                          setEditingRepId(r.id_reporte);
+                          setRepForm({
+                            id_aprendiz: r.id_aprendiz,
+                            titulo: r.titulo,
+                            contenido: r.contenido,
+                            recomendaciones: r.recomendaciones || '',
+                            calificacion_general: r.calificacion_general || 'SOBRESALIENTE',
+                            tipo: r.tipo
+                          });
+                        }}
+                        className="p-1 border border-[#3d3a39] rounded text-[#eeeeee]"
+                        title="Editar"
+                      >
+                        <Edit3 size={12} />
+                      </button>
+                      <button
+                        onClick={async () => {
+                          if (!window.confirm('¿Archivar este reporte?')) return;
+                          await api.reportes.eliminarInstructorReporte(r.id_reporte);
+                          loadData();
+                        }}
+                        className="p-1 border border-[#3d3a39] rounded text-[#ee6018]"
+                        title="Eliminar lógicamente"
+                      >
+                        <Trash2 size={12} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* ============================================================ */}
       {/* VISTA OFICIAL MEMBRETADA SENA (Imprimible y descargable)    */}

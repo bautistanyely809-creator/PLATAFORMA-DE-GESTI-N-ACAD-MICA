@@ -40,6 +40,7 @@ export default function NotificacionesModule({ user, onNavigate }) {
   const handleMarcarLeida = async (id) => {
     try {
       await api.notificaciones.marcarLeida(id);
+      window.dispatchEvent(new CustomEvent('edunova:notifications_updated'));
       loadData();
     } catch (err) {
       console.error(err);
@@ -50,10 +51,22 @@ export default function NotificacionesModule({ user, onNavigate }) {
     try {
       await api.notificaciones.marcarTodas(user?.id_usuario || 4);
       setStatusMsg('✅ Todas las notificaciones fueron marcadas como leídas.');
+      window.dispatchEvent(new CustomEvent('edunova:notifications_updated'));
       loadData();
       setTimeout(() => setStatusMsg(''), 3000);
     } catch (err) {
       console.error(err);
+    }
+  };
+
+  const handleNavegarNotificacion = async (n) => {
+    if (!n.leida) {
+      await handleMarcarLeida(n.id_notificacion);
+    }
+    if (onNavigate && n.enlace) {
+      const m = n.enlace.match(/tab=([a-zA-Z0-9_-]+)/);
+      const tab = m ? m[1] : 'dashboard';
+      onNavigate(tab);
     }
   };
 
@@ -116,7 +129,7 @@ export default function NotificacionesModule({ user, onNavigate }) {
         <div className="flex items-center gap-2 text-[#8c8682]">
           <Filter size={14} />
           <span>Filtrar:</span>
-          {['', 'CALIFICACION', 'COMPETENCIA', 'EVIDENCIA', 'ASISTENCIA', 'RECUPERACION', 'ALERTA'].map(cat => (
+          {['', 'CALIFICACION', 'COMPETENCIA', 'EVIDENCIA', 'ASISTENCIA', 'RECUPERACION', 'REPORTE', 'ALERTA'].map(cat => (
             <button
               key={cat}
               onClick={() => setFiltroCategoria(cat)}
@@ -180,10 +193,7 @@ export default function NotificacionesModule({ user, onNavigate }) {
               <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
                 {n.enlace && onNavigate && (
                   <button
-                    onClick={() => {
-                      const tab = n.enlace.split('tab=')[1] || 'dashboard';
-                      onNavigate(tab);
-                    }}
+                    onClick={() => handleNavegarNotificacion(n)}
                     className="px-2.5 py-1 bg-[#101010] hover:bg-[#1d1a18] text-[#eeeeee] border border-[#3d3a39] rounded-[3px] text-xs font-mono flex items-center gap-1 transition-colors"
                   >
                     <span>Ir al Módulo</span>

@@ -11,8 +11,12 @@ import {
   RefreshCw,
   Send,
   Eye,
-  Check
+  Check,
+  Edit3,
+  Trash2,
+  Download
 } from 'lucide-react';
+import { getRoleEmoji } from '../../utils/roleIdentity';
 
 export default function EvidenciasModule({ user }) {
   const [loading, setLoading] = useState(true);
@@ -22,7 +26,9 @@ export default function EvidenciasModule({ user }) {
 
   // Modales
   const [crearModalOpen, setCrearModalOpen] = useState(false);
+  const [editarEvidenciaModalOpen, setEditarEvidenciaModalOpen] = useState(false);
   const [entregarModalOpen, setEntregarModalOpen] = useState(false);
+  const [editingEntregaId, setEditingEntregaId] = useState(null);
   const [calificarModalOpen, setCalificarModalOpen] = useState(false);
 
   // Estados seleccionados
@@ -41,8 +47,28 @@ export default function EvidenciasModule({ user }) {
 
   const [entregarForm, setEntregarForm] = useState({
     archivo_nombre: '',
+    archivo_url: '',
+    archivo_base64: '',
     comentario_aprendiz: ''
   });
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      alert('El archivo supera el límite de 10 MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setEntregarForm(prev => ({
+        ...prev,
+        archivo_nombre: file.name,
+        archivo_base64: reader.result
+      }));
+    };
+    reader.readAsDataURL(file);
+  };
 
   const [calificarForm, setCalificarForm] = useState({
     calificacion: 4.5,
@@ -109,15 +135,59 @@ export default function EvidenciasModule({ user }) {
     }
 
     try {
-      await api.evidencias.entregar(selectedEvidencia.id_evidencia, {
-        id_inscripcion: 1, // Inscripción de Anyely Valeria
-        archivo_nombre: entregarForm.archivo_nombre || 'Evidencia_Radicada.zip',
-        archivo_url: `/uploads/evidencias/${entregarForm.archivo_nombre || 'evidencia.zip'}`,
-        comentario_aprendiz: entregarForm.comentario_aprendiz
-      });
-      setStatusMsg('✅ Evidencia entregada exitosamente (nueva versión registrada en MySQL).');
+      if (editingEntregaId) {
+        await api.evidencias.editarEntrega(editingEntregaId, {
+          archivo_nombre: entregarForm.archivo_nombre || undefined,
+          archivo_url: entregarForm.archivo_url || undefined,
+          archivo_base64: entregarForm.archivo_base64 || undefined,
+          comentario_aprendiz: entregarForm.comentario_aprendiz
+        });
+        setStatusMsg('✅ Entrega modificada y actualizada en MySQL.');
+      } else {
+        await api.evidencias.entregar(selectedEvidencia.id_evidencia, {
+          id_inscripcion: 1,
+          archivo_nombre: entregarForm.archivo_nombre || 'Enlace_Externo',
+          archivo_url: entregarForm.archivo_url || '',
+          archivo_base64: entregarForm.archivo_base64 || '',
+          comentario_aprendiz: entregarForm.comentario_aprendiz
+        });
+        setStatusMsg('✅ Evidencia entregada exitosamente (nueva versión registrada en MySQL).');
+      }
       setEntregarModalOpen(false);
-      setEntregarForm({ archivo_nombre: '', comentario_aprendiz: '' });
+      setEditingEntregaId(null);
+      setEntregarForm({ archivo_nombre: '', archivo_url: '', archivo_base64: '', comentario_aprendiz: '' });
+      window.dispatchEvent(new CustomEvent('edunova:notifications_updated'));
+      loadEvidencias();
+      setTimeout(() => setStatusMsg(''), 4000);
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+  const handleEditarEvidencia = async (e) => {
+    e.preventDefault();
+    try {
+      await api.evidencias.actualizar(selectedEvidencia.id_evidencia, {
+        nombre: crearForm.nombre,
+        descripcion: crearForm.descripcion,
+        instrucciones: crearForm.instrucciones,
+        porcentaje: Number(crearForm.porcentaje),
+        fecha_limite: crearForm.fecha_limite || null
+      });
+      setStatusMsg('✅ Evidencia actualizada en MySQL.');
+      setEditarEvidenciaModalOpen(false);
+      loadEvidencias();
+      setTimeout(() => setStatusMsg(''), 4000);
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+  const handleEliminarEvidencia = async (id_evidencia) => {
+    if (!window.confirm('¿Archivar esta evidencia (eliminación lógica)?')) return;
+    try {
+      await api.evidencias.eliminar(id_evidencia);
+      setStatusMsg('🗑️ Evidencia archivada lógicamente.');
       loadEvidencias();
       setTimeout(() => setStatusMsg(''), 4000);
     } catch (err) {
@@ -141,8 +211,9 @@ export default function EvidenciasModule({ user }) {
         retroalimentacion: calificarForm.retroalimentacion,
         estado: calificarForm.estado
       });
-      setStatusMsg('✅ Calificación registrada y sincronizada con el libro de calificaciones.');
+      setStatusMsg('✅ Calificación registrada y notificación enviada al aprendiz.');
       setCalificarModalOpen(false);
+      window.dispatchEvent(new CustomEvent('edunova:notifications_updated'));
       loadEvidencias();
       setTimeout(() => setStatusMsg(''), 4000);
     } catch (err) {
@@ -246,13 +317,47 @@ export default function EvidenciasModule({ user }) {
                     )}
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-mono text-[#8c8682]">
                       Límite: <strong className="text-[#eeeeee]">{ev.fecha_limite ? new Date(ev.fecha_limite).toLocaleDateString() : 'Abierta'}</strong>
                     </span>
+                    {(user.rol === 'INSTRUCTOR' || user.rol === 'ADMIN') && (
+                      <>
+                        <button
+                          onClick={() => {
+                            setSelectedEvidencia(ev);
+                            setCrearForm({
+                              nombre: ev.nombre,
+                              descripcion: ev.descripcion || '',
+                              instrucciones: ev.instrucciones || '',
+                              porcentaje: ev.porcentaje,
+                              fecha_limite: ev.fecha_limite ? new Date(ev.fecha_limite).toISOString().split('T')[0] : '',
+                              id_rap: ev.id_rap || 1
+                            });
+                            setEditarEvidenciaModalOpen(true);
+                          }}
+                          className="p-1.5 bg-[#101010] hover:bg-[#24211f] text-[#eeeeee] border border-[#3d3a39] rounded-[3px]"
+                          title="Editar actividad"
+                        >
+                          <Edit3 size={12} />
+                        </button>
+                        <button
+                          onClick={() => handleEliminarEvidencia(ev.id_evidencia)}
+                          className="p-1.5 bg-[#101010] hover:bg-[#24211f] text-[#ee6018] border border-[#3d3a39] rounded-[3px]"
+                          title="Archivar evidencia (SoftDelete)"
+                        >
+                          <Trash2 size={12} />
+                        </button>
+                      </>
+                    )}
                     {user.rol === 'APRENDIZ' && (
                       <button
-                        onClick={() => { setSelectedEvidencia(ev); setEntregarModalOpen(true); }}
+                        onClick={() => {
+                          setSelectedEvidencia(ev);
+                          setEditingEntregaId(null);
+                          setEntregarForm({ archivo_nombre: '', archivo_url: '', archivo_base64: '', comentario_aprendiz: '' });
+                          setEntregarModalOpen(true);
+                        }}
                         className="px-3 py-1 bg-[#101010] hover:bg-[#1d1a18] text-[#fafafa] border border-[#3d3a39] rounded-[3px] text-xs font-mono flex items-center gap-1.5 transition-colors"
                       >
                         <Upload size={12} className="text-[#ee6018]" />
@@ -279,12 +384,26 @@ export default function EvidenciasModule({ user }) {
                       Entregas y Versiones Registradas ({ev.entregas.length}):
                     </span>
                     <div className="space-y-2">
-                      {ev.entregas.map(ent => (
+                      {ev.entregas.map(ent => {
+                        const estaAbierta = !ev.fecha_limite || new Date() <= new Date(ev.fecha_limite);
+                        const puedeModificar = user.rol === 'APRENDIZ' && ent.estado !== 'APROBADA' && (estaAbierta || ent.estado === 'REQUIERE_CORRECCION' || ent.estado === 'NO_APROBADA');
+                        return (
                         <div key={ent.id_entrega} className="bg-[#101010] border border-[#3d3a39] p-3 rounded-[4px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono">
                           <div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span>{getRoleEmoji('APRENDIZ')}</span>
                               <span className="text-[#ee6018] font-bold">v{ent.version}</span>
                               <span className="text-[#eeeeee] font-medium">{ent.archivo_nombre}</span>
+                              {ent.archivo_url && (
+                                <a
+                                  href={ent.archivo_url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1 text-[10px] text-[#60a5fa] hover:underline"
+                                >
+                                  <Download size={11} /> Ver / Descargar
+                                </a>
+                              )}
                               <span className={`px-2 py-0.2 rounded-[2px] text-[9px] ${
                                 ent.estado === 'APROBADA' ? 'text-[#a0ca92] bg-[#a0ca92]/10' :
                                 ent.estado === 'REQUIERE_CORRECCION' ? 'text-[#e05252] bg-[#e05252]/10' :
@@ -298,21 +417,43 @@ export default function EvidenciasModule({ user }) {
                             </p>
                             {ent.retroalimentacion && (
                               <p className="text-[11px] text-[#a0ca92] mt-1 font-sans">
-                                💬 <em>Docente:</em> {ent.retroalimentacion} (Nota: {ent.calificacion})
+                                {getRoleEmoji('INSTRUCTOR')} <em>Docente:</em> {ent.retroalimentacion} (Nota: {ent.calificacion})
                               </p>
                             )}
                           </div>
 
-                          {(user.rol === 'INSTRUCTOR' || user.rol === 'ADMIN') && (
-                            <button
-                              onClick={() => { setSelectedEntrega(ent); setCalificarModalOpen(true); }}
-                              className="px-3 py-1 bg-[#fafafa] hover:bg-white text-[#101010] rounded-[3px] text-[11px] font-medium transition-colors shrink-0"
-                            >
-                              Calificar / Retroalimentar
-                            </button>
-                          )}
+                          <div className="flex items-center gap-2 shrink-0">
+                            {puedeModificar && (
+                              <button
+                                onClick={() => {
+                                  setSelectedEvidencia(ev);
+                                  setEditingEntregaId(ent.id_entrega);
+                                  setEntregarForm({
+                                    archivo_nombre: ent.archivo_nombre || '',
+                                    archivo_url: ent.archivo_url || '',
+                                    archivo_base64: '',
+                                    comentario_aprendiz: ent.comentario_aprendiz || ''
+                                  });
+                                  setEntregarModalOpen(true);
+                                }}
+                                className="px-2.5 py-1 bg-[#1d1a18] hover:bg-[#24211f] text-[#eeeeee] border border-[#3d3a39] rounded-[3px] text-[11px] flex items-center gap-1"
+                              >
+                                <Edit3 size={11} className="text-[#ee6018]" />
+                                <span>Modificar Entrega</span>
+                              </button>
+                            )}
+                            {(user.rol === 'INSTRUCTOR' || user.rol === 'ADMIN') && (
+                              <button
+                                onClick={() => { setSelectedEntrega(ent); setCalificarModalOpen(true); }}
+                                className="px-3 py-1 bg-[#fafafa] hover:bg-white text-[#101010] rounded-[3px] text-[11px] font-medium transition-colors"
+                              >
+                                Calificar / Retroalimentar
+                              </button>
+                            )}
+                          </div>
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -406,23 +547,72 @@ export default function EvidenciasModule({ user }) {
         </div>
       )}
 
-      {/* Modal: Entregar Evidencia */}
+      {/* Modal: Editar Evidencia */}
+      {editarEvidenciaModalOpen && (
+        <div className="fixed inset-0 z-50 bg-[#101010]/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#1d1a18] border border-[#3d3a39] rounded-[10px] p-6 max-w-lg w-full space-y-4">
+            <h4 className="text-base font-normal text-[#eeeeee] tracking-tight">Editar Evidencia</h4>
+            <form onSubmit={handleEditarEvidencia} className="space-y-3 font-mono text-xs">
+              <div>
+                <label className="block text-[#8c8682] mb-1">Nombre:</label>
+                <input type="text" required value={crearForm.nombre} onChange={(e) => setCrearForm({ ...crearForm, nombre: e.target.value })} className="w-full bg-[#101010] border border-[#3d3a39] rounded-[3px] p-2 text-[#eeeeee]" />
+              </div>
+              <div>
+                <label className="block text-[#8c8682] mb-1">Descripción:</label>
+                <textarea rows="2" value={crearForm.descripcion} onChange={(e) => setCrearForm({ ...crearForm, descripcion: e.target.value })} className="w-full bg-[#101010] border border-[#3d3a39] rounded-[3px] p-2 text-[#eeeeee]" />
+              </div>
+              <div>
+                <label className="block text-[#8c8682] mb-1">Instrucciones:</label>
+                <textarea rows="2" value={crearForm.instrucciones} onChange={(e) => setCrearForm({ ...crearForm, instrucciones: e.target.value })} className="w-full bg-[#101010] border border-[#3d3a39] rounded-[3px] p-2 text-[#eeeeee]" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[#8c8682] mb-1">Ponderación (%):</label>
+                  <input type="number" min="1" max="100" value={crearForm.porcentaje} onChange={(e) => setCrearForm({ ...crearForm, porcentaje: e.target.value })} className="w-full bg-[#101010] border border-[#3d3a39] rounded-[3px] p-2 text-[#eeeeee]" />
+                </div>
+                <div>
+                  <label className="block text-[#8c8682] mb-1">Fecha Límite:</label>
+                  <input type="date" value={crearForm.fecha_limite} onChange={(e) => setCrearForm({ ...crearForm, fecha_limite: e.target.value })} className="w-full bg-[#101010] border border-[#3d3a39] rounded-[3px] p-2 text-[#eeeeee]" />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setEditarEvidenciaModalOpen(false)} className="px-3 py-1.5 border border-[#3d3a39] text-[#8c8682] rounded-[3px]">Cancelar</button>
+                <button type="submit" className="px-4 py-1.5 bg-[#fafafa] text-[#101010] font-medium rounded-[3px]">Guardar Cambios</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Entregar o Modificar Evidencia */}
       {entregarModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#101010]/80 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-[#1d1a18] border border-[#3d3a39] rounded-[10px] p-6 max-w-lg w-full space-y-4">
             <h4 className="text-base font-normal text-[#eeeeee] tracking-tight">
-              Radicar Entrega // {selectedEvidencia?.nombre}
+              {editingEntregaId ? 'Modificar Entrega' : 'Radicar Entrega'} // {selectedEvidencia?.nombre}
             </h4>
 
             <form onSubmit={handleEntregar} className="space-y-3 font-mono text-xs">
               <div>
-                <label className="block text-[#8c8682] mb-1">Nombre o Enlace del Archivo:</label>
+                <label className="block text-[#8c8682] mb-1">Subir Archivo (PDF, DOCX, ZIP, Imágenes - Máx 10MB):</label>
                 <input
-                  type="text"
-                  required
-                  placeholder="Ej: Proyecto_ADSO_Evidencia3.zip o https://github.com/..."
-                  value={entregarForm.archivo_nombre}
-                  onChange={(e) => setEntregarForm({ ...entregarForm, archivo_nombre: e.target.value })}
+                  type="file"
+                  accept=".pdf,.doc,.docx,.zip,.rar,.png,.jpg,.jpeg,.webp,.txt,.xlsx"
+                  onChange={handleFileChange}
+                  className="w-full bg-[#101010] border border-[#3d3a39] rounded-[3px] p-2 text-[#eeeeee]"
+                />
+                {entregarForm.archivo_nombre && (
+                  <p className="text-[11px] text-[#a0ca92] mt-1">📎 Seleccionado: {entregarForm.archivo_nombre}</p>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-[#8c8682] mb-1">O Enlace Externo (GitHub, Drive, Figma):</label>
+                <input
+                  type="url"
+                  placeholder="https://github.com/..."
+                  value={entregarForm.archivo_url}
+                  onChange={(e) => setEntregarForm({ ...entregarForm, archivo_url: e.target.value })}
                   className="w-full bg-[#101010] border border-[#3d3a39] rounded-[3px] p-2 text-[#eeeeee]"
                 />
               </div>

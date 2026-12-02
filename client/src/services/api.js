@@ -103,7 +103,13 @@ export const api = {
     getPorPrograma: (id_programa = 1) => request(`/competencias/programa/${id_programa}`),
     getSeguimientoAprendiz: (id_inscripcion = 1) => request(`/competencias/seguimiento/${id_inscripcion}`),
     getSeguimientoFicha: (id_curso = 1) => request(`/competencias/ficha/${id_curso}`),
-    evaluar: (data) => request('/competencias/evaluar', { method: 'POST', body: data })
+    evaluar: (data) => request('/competencias/evaluar', { method: 'POST', body: data }),
+    crear: (data) => request('/competencias', { method: 'POST', body: data }),
+    actualizar: (id, data) => request(`/competencias/${id}`, { method: 'PUT', body: data }),
+    eliminar: (id) => request(`/competencias/${id}`, { method: 'DELETE' }),
+    crearRap: (id_competencia, data) => request(`/competencias/${id_competencia}/raps`, { method: 'POST', body: data }),
+    actualizarRap: (id_rap, data) => request(`/competencias/raps/${id_rap}`, { method: 'PUT', body: data }),
+    eliminarRap: (id_rap) => request(`/competencias/raps/${id_rap}`, { method: 'DELETE' })
   },
 
   // =========================================================================
@@ -115,7 +121,10 @@ export const api = {
       return request(`/evidencias/curso/${id_curso}${q}`);
     },
     crear: (data) => request('/evidencias', { method: 'POST', body: data }),
+    actualizar: (id_evidencia, data) => request(`/evidencias/${id_evidencia}`, { method: 'PUT', body: data }),
+    eliminar: (id_evidencia) => request(`/evidencias/${id_evidencia}`, { method: 'DELETE' }),
     entregar: (id_evidencia, data) => request(`/evidencias/${id_evidencia}/entregar`, { method: 'POST', body: data }),
+    editarEntrega: (id_entrega, data) => request(`/evidencias/entregas/${id_entrega}`, { method: 'PUT', body: data }),
     calificar: (id_entrega, data) => request(`/evidencias/entregas/${id_entrega}/calificar`, { method: 'POST', body: data })
   },
 
@@ -126,6 +135,8 @@ export const api = {
     getPorAprendiz: (id_inscripcion = 1) => request(`/recuperaciones/aprendiz/${id_inscripcion}`),
     getPorFicha: (id_curso = 1) => request(`/recuperaciones/ficha/${id_curso}`),
     asignar: (data) => request('/recuperaciones/asignar', { method: 'POST', body: data }),
+    actualizar: (id_recuperacion, data) => request(`/recuperaciones/${id_recuperacion}`, { method: 'PUT', body: data }),
+    eliminar: (id_recuperacion) => request(`/recuperaciones/${id_recuperacion}`, { method: 'DELETE' }),
     entregar: (id_recuperacion, data) => request(`/recuperaciones/${id_recuperacion}/entregar`, { method: 'POST', body: data }),
     evaluar: (id_recuperacion, data) => request(`/recuperaciones/${id_recuperacion}/evaluar`, { method: 'POST', body: data })
   },
@@ -148,7 +159,13 @@ export const api = {
   reportes: {
     getReporteAprendiz: (id_inscripcion = 1) => request(`/reportes/aprendiz/${id_inscripcion}`),
     getReporteFicha: (id_curso = 1) => request(`/reportes/ficha/${id_curso}`),
-    descargarExcelUrl: (id_curso = 1) => `${API_BASE}/reportes/exportar/excel?id_curso=${id_curso}`
+    descargarExcelUrl: (id_curso = 1) => `${API_BASE}/reportes/exportar/excel?id_curso=${id_curso}`,
+    getInstructorReportes: (id_aprendiz = '') => request(`/reportes/instructor-reportes${id_aprendiz ? `?id_aprendiz=${id_aprendiz}` : ''}`),
+    crearInstructorReporte: (data) => request('/reportes/instructor-reportes', { method: 'POST', body: data }),
+    actualizarInstructorReporte: (id, data) => request(`/reportes/instructor-reportes/${id}`, { method: 'PUT', body: data }),
+    marcarReporteLeido: (id) => request(`/reportes/instructor-reportes/${id}/leido`, { method: 'PATCH' }),
+    eliminarInstructorReporte: (id) => request(`/reportes/instructor-reportes/${id}`, { method: 'DELETE' }),
+    exportarInstructorReportesUrl: (id_aprendiz = '') => `${API_BASE}/reportes/instructor-reportes/exportar/excel${id_aprendiz ? `?id_aprendiz=${id_aprendiz}` : ''}`
   },
 
   // =========================================================================
@@ -183,7 +200,8 @@ export const api = {
     getEventoById: (id) => request(`/calendario/${id}`),
     crear: (data) => request('/calendario', { method: 'POST', body: data }),
     actualizar: (id, data) => request(`/calendario/${id}`, { method: 'PUT', body: data }),
-    cancelar: (id, motivo) => request(`/calendario/${id}/cancelar`, { method: 'PATCH', body: { motivo } })
+    cancelar: (id, motivo) => request(`/calendario/${id}/cancelar`, { method: 'PATCH', body: { motivo } }),
+    eliminar: (id) => request(`/calendario/${id}`, { method: 'DELETE' })
   },
 
   // =========================================================================
@@ -206,6 +224,8 @@ export const api = {
     },
     getPorId: (id) => request(`/alertas/${id}`),
     crear: (data) => request('/alertas', { method: 'POST', body: data }),
+    actualizar: (id, data) => request(`/alertas/${id}`, { method: 'PUT', body: data }),
+    eliminar: (id) => request(`/alertas/${id}`, { method: 'DELETE' }),
     cambiarEstado: (id, data) => request(`/alertas/${id}/estado`, { method: 'PATCH', body: data }),
     evaluarReglas: () => request('/alertas/evaluar-reglas', { method: 'POST' })
   },
@@ -220,6 +240,8 @@ export const api = {
     },
     getPorId: (id) => request(`/aula/${id}`),
     crearAula: (data) => request('/aula', { method: 'POST', body: data }),
+    actualizarAula: (id, data) => request(`/aula/${id}`, { method: 'PUT', body: data }),
+    eliminarAula: (id) => request(`/aula/${id}`, { method: 'DELETE' }),
     crearUnidad: (id_aula, data) => request(`/aula/${id_aula}/unidades`, { method: 'POST', body: data }),
     publicarMaterial: (id_unidad, data) => request(`/aula/unidades/${id_unidad}/materiales`, { method: 'POST', body: data }),
     publicarActividad: (id_unidad, data) => request(`/aula/unidades/${id_unidad}/actividades`, { method: 'POST', body: data }),
@@ -238,6 +260,7 @@ export const api = {
     getPorId: (id) => request(`/ambientes/${id}`),
     crear: (data) => request('/ambientes', { method: 'POST', body: data }),
     actualizar: (id, data) => request(`/ambientes/${id}`, { method: 'PUT', body: data }),
+    eliminar: (id) => request(`/ambientes/${id}`, { method: 'DELETE' }),
     getDisponibilidad: (id, fecha = '') => request(`/ambientes/${id}/disponibilidad${fecha ? `?fecha=${fecha}` : ''}`),
     crearReserva: (data) => request('/ambientes/reservas', { method: 'POST', body: data }),
     cancelarReserva: (id, motivo) => request(`/ambientes/reservas/${id}/cancelar`, { method: 'PATCH', body: { motivo } })
@@ -253,6 +276,8 @@ export const api = {
     },
     getPorId: (id) => request(`/solicitudes/${id}`),
     crear: (data) => request('/solicitudes', { method: 'POST', body: data }),
+    actualizar: (id, data) => request(`/solicitudes/${id}`, { method: 'PUT', body: data }),
+    eliminar: (id) => request(`/solicitudes/${id}`, { method: 'DELETE' }),
     asignar: (id, data) => request(`/solicitudes/${id}/asignar`, { method: 'PATCH', body: data }),
     responder: (id, data) => request(`/solicitudes/${id}/responder`, { method: 'PATCH', body: data })
   }

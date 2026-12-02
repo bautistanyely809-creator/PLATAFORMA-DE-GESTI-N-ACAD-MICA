@@ -226,3 +226,16 @@ exports.cancelarEvento = async (req, res) => {
   }
 };
 
+exports.eliminarEvento = async (req, res) => {
+  try {
+    const { id } = req.params;
+    await prisma.eventoCalendario.update({
+      where: { id_evento: Number(id) },
+      data: { eliminado_en: new Date() }
+    });
+    res.json({ message: 'Evento eliminado lógicamente' });
+  } catch (error) {
+    res.status(500).json({ message: 'Error al eliminar evento', error: error.message });
+  }
+};
+

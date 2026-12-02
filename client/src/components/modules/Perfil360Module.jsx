@@ -15,8 +15,11 @@ import {
   Plus,
   X,
   FileCheck2,
-  Users
+  Users,
+  Download,
+  Printer
 } from 'lucide-react';
+import { getRoleEmoji } from '../../utils/roleIdentity';
 
 export default function Perfil360Module({ user }) {
   const [perfilData, setPerfilData] = useState(null);
@@ -31,6 +34,14 @@ export default function Perfil360Module({ user }) {
     compromiso: ''
   });
   const [feedback, setFeedback] = useState(null);
+  const [reportesInstructor, setReportesInstructor] = useState([]);
+
+  const cargarReportesInstructor = async (idAp) => {
+    try {
+      const res = await api.reportes.getInstructorReportes(user.rol === 'APRENDIZ' ? '' : (idAp || ''));
+      setReportesInstructor(Array.isArray(res) ? res : []);
+    } catch (_) {}
+  };
 
   const cargarPerfil = async (idAp) => {
     try {
@@ -63,6 +74,7 @@ export default function Perfil360Module({ user }) {
       cargarListaAprendices();
     }
     cargarPerfil(selectedAprendizId);
+    cargarReportesInstructor(selectedAprendizId);
   }, [selectedAprendizId]);
 
   const handleRegistrarAccion = async (e) => {
@@ -240,6 +252,7 @@ export default function Perfil360Module({ user }) {
           { id: 'asistencia', label: 'Asistencia y Novedades', icon: CalendarCheck },
           { id: 'recuperaciones', label: 'Planes de Recuperación', icon: TrendingUp },
           { id: 'alertas', label: 'Alertas Activas', icon: AlertTriangle },
+          { id: 'reportes', label: 'Mis Reportes e Informes del Instructor', icon: FileCheck2 },
           { id: 'solicitudes', label: 'Solicitudes', icon: FileText },
           { id: 'acompanamiento', label: 'Acompañamiento Formativo', icon: HeartHandshake }
         ].map(t => {
@@ -423,6 +436,85 @@ export default function Perfil360Module({ user }) {
         )}
 
         {/* TAB 7: ACOMPAÑAMIENTO */}
+        {activeTab === 'reportes' && (
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#3d3a39]">
+              <div>
+                <h4 className="text-sm font-mono text-[#eeeeee]">Mis Reportes e Informes del Instructor</h4>
+                <p className="text-xs text-[#8c8682]">Observaciones de rendimiento y recomendaciones enviadas en tiempo real.</p>
+              </div>
+              <div className="flex items-center gap-2 print:hidden">
+                <a
+                  href={api.reportes.exportarInstructorReportesUrl(user.rol === 'APRENDIZ' ? '' : selectedAprendizId)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-3 py-1.5 bg-[#101010] border border-[#a0ca92]/40 text-[#a0ca92] rounded-[3px] text-xs font-mono flex items-center gap-1.5"
+                >
+                  <Download size={12} /> Excel (.csv)
+                </a>
+                <button
+                  onClick={() => window.print()}
+                  className="px-3 py-1.5 bg-[#fafafa] text-[#101010] rounded-[3px] text-xs font-mono font-medium flex items-center gap-1.5"
+                >
+                  <Printer size={12} /> Exportar PDF
+                </button>
+              </div>
+            </div>
+
+            {reportesInstructor.length === 0 ? (
+              <p className="text-xs text-[#8c8682] font-mono text-center py-6">
+                No hay reportes individuales publicados por el instructor todavía.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {reportesInstructor.map(rep => (
+                  <div key={rep.id_reporte} className={`bg-[#101010] border rounded-[6px] p-4 space-y-2 ${!rep.leido ? 'border-[#ee6018]/60' : 'border-[#3d3a39]'}`}>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-base">{getRoleEmoji('INSTRUCTOR')}</span>
+                        <h5 className="text-sm font-medium text-[#eeeeee]">{rep.titulo}</h5>
+                        <span className="px-2 py-0.5 text-[10px] font-mono rounded bg-[#1d1a18] border border-[#3d3a39] text-[#ee6018]">
+                          {rep.tipo}
+                        </span>
+                        {rep.calificacion_general && (
+                          <span className="px-2 py-0.5 text-[10px] font-mono rounded bg-[#a0ca92]/15 text-[#a0ca92] border border-[#a0ca92]/30">
+                            {rep.calificacion_general}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-mono text-[#8c8682]">
+                          {new Date(rep.fecha_creacion).toLocaleString()}
+                        </span>
+                        {!rep.leido && (
+                          <button
+                            onClick={async () => {
+                              await api.reportes.marcarReporteLeido(rep.id_reporte);
+                              cargarReportesInstructor(selectedAprendizId);
+                            }}
+                            className="px-2 py-0.5 bg-[#fafafa] text-[#101010] rounded-[3px] text-[10px] font-mono font-medium"
+                          >
+                            Marcar Leído
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <p className="text-xs text-[#eeeeee] leading-relaxed whitespace-pre-line">{rep.contenido}</p>
+                    {rep.recomendaciones && (
+                      <div className="p-2.5 bg-[#1d1a18] border border-[#3d3a39] rounded-[4px] text-xs text-[#a0ca92]">
+                        <strong>Recomendaciones:</strong> {rep.recomendaciones}
+                      </div>
+                    )}
+                    <span className="text-[10px] font-mono text-[#8c8682] block">
+                      Emitido por: {getRoleEmoji('INSTRUCTOR')} {rep.instructor?.usuario?.nombre} {rep.instructor?.usuario?.apellido}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         {activeTab === 'acompanamiento' && (
           <div className="space-y-4">
             <div className="flex justify-between items-center">

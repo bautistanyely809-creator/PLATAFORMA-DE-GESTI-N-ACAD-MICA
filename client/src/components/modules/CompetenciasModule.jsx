@@ -10,7 +10,10 @@ import {
   Award,
   ChevronRight,
   BookOpen,
-  Filter
+  Filter,
+  Plus,
+  Edit3,
+  Trash2
 } from 'lucide-react';
 
 export default function CompetenciasModule({ user }) {
@@ -20,17 +23,44 @@ export default function CompetenciasModule({ user }) {
   const [evalModalOpen, setEvalModalOpen] = useState(false);
   const [evalForm, setEvalForm] = useState({ estado: 'APROBADA', porcentaje: 100, observaciones: '' });
   const [statusMsg, setStatusMsg] = useState('');
+  const [catalogoComp, setCatalogoComp] = useState([]);
+  const [compModalOpen, setCompModalOpen] = useState(false);
+  const [editingCompId, setEditingCompId] = useState(null);
+  const [compForm, setCompForm] = useState({ codigo: '', nombre: '', descripcion: '', horas_duracion: 120 });
 
   const loadData = async () => {
     try {
       setLoading(true);
-      // Si es aprendiz consultamos su inscripción (id 1 por defecto para Anyely)
-      const res = await api.competencias.getSeguimientoAprendiz(1);
+      const [res, cat] = await Promise.all([
+        api.competencias.getSeguimientoAprendiz(1),
+        api.competencias.getPorPrograma(1).catch(() => [])
+      ]);
       setData(res);
+      setCatalogoComp(Array.isArray(cat) ? cat : []);
     } catch (err) {
       console.error(err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSaveCompetencia = async (e) => {
+    e.preventDefault();
+    try {
+      if (editingCompId) {
+        await api.competencias.actualizar(editingCompId, compForm);
+        setStatusMsg('✅ Competencia actualizada en MySQL.');
+      } else {
+        await api.competencias.crear({ id_programa: 1, ...compForm });
+        setStatusMsg('✅ Competencia creada en MySQL.');
+      }
+      setCompModalOpen(false);
+      setEditingCompId(null);
+      setCompForm({ codigo: '', nombre: '', descripcion: '', horas_duracion: 120 });
+      loadData();
+      setTimeout(() => setStatusMsg(''), 4000);
+    } catch (err) {
+      alert(err.message);
     }
   };
 
@@ -233,6 +263,91 @@ export default function CompetenciasModule({ user }) {
           })}
         </div>
       </div>
+
+      {/* Catálogo Editable de Competencias y RAPs (Instructor / Admin) */}
+      {(user.rol === 'INSTRUCTOR' || user.rol === 'ADMIN') && (
+        <div className="bg-[#1d1a18] p-5 rounded-[10px] border border-[#3d3a39] space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-mono text-[#eeeeee] uppercase">Gestión de Competencias & RAPs (CRUD)</h3>
+            <button
+              onClick={() => {
+                setEditingCompId(null);
+                setCompForm({ codigo: '', nombre: '', descripcion: '', horas_duracion: 120 });
+                setCompModalOpen(true);
+              }}
+              className="px-3 py-1.5 bg-[#fafafa] text-[#101010] rounded-[3px] font-mono text-xs font-medium flex items-center gap-1"
+            >
+              <Plus size={13} className="text-[#ee6018]" /> Nueva Competencia
+            </button>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            {catalogoComp.map(c => (
+              <div key={c.id_competencia} className="bg-[#101010] border border-[#3d3a39] p-3 rounded-[4px] flex items-start justify-between gap-2 text-xs">
+                <div>
+                  <span className="font-mono text-[#ee6018]">{c.codigo}</span>
+                  <p className="text-[#eeeeee] font-medium">{c.nombre}</p>
+                  <span className="text-[10px] font-mono text-[#8c8682]">{c.horas_duracion}h · {c.resultados?.length || 0} RAPs</span>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    onClick={() => {
+                      setEditingCompId(c.id_competencia);
+                      setCompForm({ codigo: c.codigo, nombre: c.nombre, descripcion: c.descripcion || '', horas_duracion: c.horas_duracion });
+                      setCompModalOpen(true);
+                    }}
+                    className="p-1 border border-[#3d3a39] rounded text-[#eeeeee]"
+                    title="Editar competencia"
+                  >
+                    <Edit3 size={12} />
+                  </button>
+                  <button
+                    onClick={async () => {
+                      if (!window.confirm('¿Archivar esta competencia (eliminación lógica)?')) return;
+                      await api.competencias.eliminar(c.id_competencia);
+                      loadData();
+                    }}
+                    className="p-1 border border-[#3d3a39] rounded text-[#ee6018]"
+                    title="Eliminar lógicamente"
+                  >
+                    <Trash2 size={12} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Modal Crear/Editar Competencia */}
+      {compModalOpen && (
+        <div className="fixed inset-0 z-50 bg-[#101010]/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#1d1a18] border border-[#3d3a39] rounded-[10px] p-6 max-w-md w-full space-y-4">
+            <h4 className="text-base font-normal text-[#eeeeee]">{editingCompId ? 'Editar Competencia' : 'Nueva Competencia'}</h4>
+            <form onSubmit={handleSaveCompetencia} className="space-y-3 font-mono text-xs">
+              <div>
+                <label className="block text-[#8c8682] mb-1">Código:</label>
+                <input type="text" required value={compForm.codigo} onChange={e => setCompForm({ ...compForm, codigo: e.target.value })} className="w-full bg-[#101010] border border-[#3d3a39] rounded-[3px] p-2 text-[#eeeeee]" />
+              </div>
+              <div>
+                <label className="block text-[#8c8682] mb-1">Nombre:</label>
+                <input type="text" required value={compForm.nombre} onChange={e => setCompForm({ ...compForm, nombre: e.target.value })} className="w-full bg-[#101010] border border-[#3d3a39] rounded-[3px] p-2 text-[#eeeeee]" />
+              </div>
+              <div>
+                <label className="block text-[#8c8682] mb-1">Horas de Duración:</label>
+                <input type="number" required value={compForm.horas_duracion} onChange={e => setCompForm({ ...compForm, horas_duracion: e.target.value })} className="w-full bg-[#101010] border border-[#3d3a39] rounded-[3px] p-2 text-[#eeeeee]" />
+              </div>
+              <div>
+                <label className="block text-[#8c8682] mb-1">Descripción:</label>
+                <textarea rows="2" value={compForm.descripcion} onChange={e => setCompForm({ ...compForm, descripcion: e.target.value })} className="w-full bg-[#101010] border border-[#3d3a39] rounded-[3px] p-2 text-[#eeeeee]" />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setCompModalOpen(false)} className="px-3 py-1.5 border border-[#3d3a39] text-[#8c8682] rounded-[3px]">Cancelar</button>
+                <button type="submit" className="px-4 py-1.5 bg-[#fafafa] text-[#101010] font-medium rounded-[3px]">Guardar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Modal de Evaluación para Instructor */}
       {evalModalOpen && (

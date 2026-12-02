@@ -6,13 +6,18 @@ const prisma = new PrismaClient();
 exports.getAlertas = async (req, res) => {
   try {
     const { estado, prioridad, tipo, id_curso, id_aprendiz } = req.query;
-    const where = {};
+    const where = { eliminado_en: null };
 
     if (estado && estado !== 'TODOS') where.estado = estado;
     if (prioridad && prioridad !== 'TODAS') where.prioridad = prioridad;
     if (tipo && tipo !== 'TODOS') where.tipo = tipo;
     if (id_curso) where.id_curso = Number(id_curso);
-    if (id_aprendiz) where.id_aprendiz = Number(id_aprendiz);
+    if (req.user?.rol === 'APRENDIZ') {
+      const ap = await prisma.aprendiz.findUnique({ where: { id_usuario: req.user.id_usuario } });
+      if (ap) where.id_aprendiz = ap.id_aprendiz;
+    } else if (id_aprendiz) {
+      where.id_aprendiz = Number(id_aprendiz);
+    }
 
     const alertas = await prisma.alertaTemprana.findMany({
       where,
@@ -129,9 +134,20 @@ exports.crearAlerta = async (req, res) => {
           `Nueva Alerta Temprana [${prioridad}]: ${titulo}`,
           descripcion,
           'ALERTA',
-          '/alertas'
+          '/dashboard?tab=alertas'
         );
       }
+    }
+
+    // Notificar también al aprendiz afectado si aplica
+    if (nuevaAlerta.aprendiz?.id_usuario) {
+      await NotificationService.notificarUsuario(
+        nuevaAlerta.aprendiz.id_usuario,
+        `Alerta Temprana [${prioridad || 'MEDIA'}]: ${titulo}`,
+        descripcion,
+        'ALERTA',
+        '/dashboard?tab=alertas'
+      );
     }
 
     res.status(201).json({ message: 'Alerta creada con éxito', alerta: nuevaAlerta });
@@ -312,6 +328,40 @@ exports.evaluarReglasAutomaticas = async (req, res) => {
   } catch (error) {
     console.error('Error al evaluar reglas:', error);
     res.status(500).json({ message: 'Error al evaluar reglas automáticas', error: error.message });
+  }
+};
+
+// Editar alerta temprana
+exports.actualizarAlerta = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { titulo, descripcion, prioridad, tipo } = req.body;
+    const alerta = await prisma.alertaTemprana.update({
+      where: { id_alerta: Number(id) },
+      data: {
+        ...(titulo && { titulo }),
+        ...(descripcion && { descripcion }),
+        ...(prioridad && { prioridad }),
+        ...(tipo && { tipo })
+      }
+    });
+    res.json({ message: 'Alerta actualizada', alerta });
+  } catch (error) {
+    res.status(500).json({ message: 'Error al actualizar alerta', error: error.message });
+  }
+};
+
+// Eliminación lógica de alerta temprana
+exports.eliminarAlerta = async (req, res) => {
+  try {
+    const { id } = req.params;
+    await prisma.alertaTemprana.update({
+      where: { id_alerta: Number(id) },
+      data: { eliminado_en: new Date() }
+    });
+    res.json({ message: 'Alerta archivada lógicamente' });
+  } catch (error) {
+    res.status(500).json({ message: 'Error al eliminar alerta', error: error.message });
   }
 };
 

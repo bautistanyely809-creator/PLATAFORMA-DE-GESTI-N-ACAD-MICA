@@ -96,6 +96,7 @@ enum CategoriaNotificacion {
   AULA_VIRTUAL
   AMBIENTE
   SOLICITUD
+  REPORTE
 }
 
 // =========================================================================
@@ -139,6 +140,7 @@ model Aprendiz {
   inscripciones   Inscripcion[]
   alertas         AlertaTemprana[]
   acciones        AccionAcompanamiento[]
+  reportesRecibidos ReporteInstructor[]
 
   @@index([documento])
   @@map("APRENDIZ")
@@ -161,6 +163,7 @@ model Instructor {
   aulas           AulaVirtual[]
   reservas        ReservaAmbiente[]
   accionesDocente AccionAcompanamiento[]
+  reportesEmitidos ReporteInstructor[]
 
   @@index([especialidad])
   @@map("INSTRUCTOR")
@@ -259,6 +262,7 @@ model Competencia {
   descripcion         String?                 @db.Text
   horas_duracion      Int                     @default(120)
   fecha_creacion      DateTime                @default(now())
+  eliminado_en        DateTime?
 
   programa            Programa                @relation(fields: [id_programa], references: [id_programa], onDelete: Cascade)
   resultados          ResultadoAprendizaje[]
@@ -275,6 +279,7 @@ model ResultadoAprendizaje {
   codigo              String                  @db.VarChar(50)
   descripcion         String                  @db.Text
   fecha_creacion      DateTime                @default(now())
+  eliminado_en        DateTime?
 
   competencia         Competencia             @relation(fields: [id_competencia], references: [id_competencia], onDelete: Cascade)
   evidencias          Evidencia[]
@@ -337,6 +342,7 @@ model Evidencia {
   fecha_limite        DateTime?               @db.Date
   estado              EstadoEvidencia         @default(PUBLICADA)
   fecha_creacion      DateTime                @default(now())
+  eliminado_en        DateTime?
 
   curso               Curso                   @relation(fields: [id_curso], references: [id_curso], onDelete: Cascade)
   rap                 ResultadoAprendizaje?   @relation(fields: [id_rap], references: [id_rap], onDelete: SetNull)
@@ -409,6 +415,7 @@ model Recuperacion {
   estado              EstadoRecuperacion      @default(IDENTIFICADA)
   fecha_creacion      DateTime                @default(now())
   fecha_evaluacion    DateTime?
+  eliminado_en        DateTime?
 
   inscripcion         Inscripcion             @relation(fields: [id_inscripcion], references: [id_inscripcion], onDelete: Cascade)
   rap                 ResultadoAprendizaje    @relation(fields: [id_rap], references: [id_rap], onDelete: Cascade)
@@ -568,6 +575,7 @@ model EventoCalendario {
   id_usuario_creador  Int
   estado              String            @default("ACTIVO") @db.VarChar(20)
   motivo_cancelacion  String?           @db.Text
+  eliminado_en        DateTime?
   fecha_creacion      DateTime          @default(now())
   fecha_actualizacion DateTime          @updatedAt
 
@@ -623,6 +631,7 @@ model AlertaTemprana {
   fecha_atencion            DateTime?
   fecha_cierre              DateTime?
   justificacion_cierre      String?           @db.Text
+  eliminado_en              DateTime?
 
   aprendiz                  Aprendiz?         @relation(fields: [id_aprendiz], references: [id_aprendiz], onDelete: Cascade)
   curso                     Curso?            @relation(fields: [id_curso], references: [id_curso], onDelete: SetNull)
@@ -663,6 +672,7 @@ model AulaVirtual {
   descripcion         String?           @db.Text
   imagen_portada      String?           @db.VarChar(255)
   estado              String            @default("ACTIVO") @db.VarChar(20)
+  eliminado_en        DateTime?
   fecha_creacion      DateTime          @default(now())
   fecha_actualizacion DateTime          @updatedAt
 
@@ -764,6 +774,7 @@ model Ambiente {
   equipamiento        String?           @db.Text
   estado              String            @default("DISPONIBLE") @db.VarChar(30)
   observaciones       String?           @db.Text
+  eliminado_en        DateTime?
   fecha_creacion      DateTime          @default(now())
 
   reservas            ReservaAmbiente[]
@@ -815,6 +826,7 @@ model SolicitudInstitucional {
   fecha_creacion         DateTime             @default(now())
   fecha_actualizacion    DateTime             @updatedAt
   fecha_cierre           DateTime?
+  eliminado_en           DateTime?
 
   solicitante            Usuario              @relation("Solicitante", fields: [id_usuario_solicitante], references: [id_usuario], onDelete: Cascade)
   responsable            Usuario?             @relation("Responsable", fields: [id_usuario_responsable], references: [id_usuario], onDelete: SetNull)
@@ -840,4 +852,30 @@ model HistorialSolicitud {
 
   @@index([id_solicitud])
   @@map("HISTORIAL_SOLICITUD")
+}
+
+// =========================================================================
+// 15. REPORTES INDIVIDUALES DEL INSTRUCTOR HACIA ESTUDIANTES
+// =========================================================================
+
+model ReporteInstructor {
+  id_reporte           Int         @id @default(autoincrement())
+  id_aprendiz          Int
+  id_instructor        Int
+  titulo               String      @db.VarChar(200)
+  contenido            String      @db.Text
+  recomendaciones      String?     @db.Text
+  tipo                 String      @default("MANUAL") @db.VarChar(20)
+  calificacion_general String?     @db.VarChar(50)
+  leido                Boolean     @default(false)
+  fecha_creacion       DateTime    @default(now())
+  fecha_actualizacion  DateTime    @updatedAt
+  eliminado_en         DateTime?
+
+  aprendiz             Aprendiz    @relation(fields: [id_aprendiz], references: [id_aprendiz], onDelete: Cascade)
+  instructor           Instructor  @relation(fields: [id_instructor], references: [id_instructor], onDelete: Cascade)
+
+  @@index([id_aprendiz])
+  @@index([id_instructor])
+  @@map("REPORTE_INSTRUCTOR")
 }

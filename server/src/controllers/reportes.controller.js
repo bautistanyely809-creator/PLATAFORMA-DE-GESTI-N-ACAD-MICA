@@ -208,3 +208,167 @@ exports.exportarExcel = async (req, res) => {
   }
 };
 
+// =========================================================================
+// REPORTES INDIVIDUALES DEL INSTRUCTOR HACIA ESTUDIANTES (REQ. 4)
+// =========================================================================
+
+// 4. Listar reportes de instructor (Instructor ve sus emitidos o por aprendiz; Aprendiz ve los suyos)
+exports.getReportesInstructor = async (req, res) => {
+  try {
+    const { id_aprendiz } = req.query;
+    const where = { eliminado_en: null };
+
+    if (req.user?.rol === 'APRENDIZ') {
+      const aprendiz = await prisma.aprendiz.findUnique({ where: { id_usuario: req.user.id_usuario } });
+      if (!aprendiz) return res.json([]);
+      where.id_aprendiz = aprendiz.id_aprendiz;
+    } else if (id_aprendiz) {
+      where.id_aprendiz = Number(id_aprendiz);
+    }
+
+    const reportes = await prisma.reporteInstructor.findMany({
+      where,
+      include: {
+        aprendiz: { include: { usuario: { select: { id_usuario: true, nombre: true, apellido: true, correo: true } } } },
+        instructor: { include: { usuario: { select: { id_usuario: true, nombre: true, apellido: true, correo: true } } } }
+      },
+      orderBy: { fecha_creacion: 'desc' }
+    });
+
+    res.json(reportes);
+  } catch (error) {
+    res.status(500).json({ message: 'Error al consultar reportes del instructor', error: error.message });
+  }
+};
+
+// 5. Crear y enviar reporte individual a un estudiante (Manual o IA) + Notificación
+exports.crearReporteInstructor = async (req, res) => {
+  try {
+    const { id_aprendiz, titulo, contenido, recomendaciones, tipo, calificacion_general } = req.body;
+    if (!id_aprendiz || !titulo || !contenido) {
+      return res.status(400).json({ message: 'Aprendiz, título y contenido son obligatorios' });
+    }
+
+    let instructor = await prisma.instructor.findUnique({ where: { id_usuario: req.user.id_usuario } });
+    if (!instructor) {
+      // Si es ADMIN, usar el primer instructor o crear referencia
+      instructor = await prisma.instructor.findFirst();
+    }
+    if (!instructor) {
+      return res.status(400).json({ message: 'No se encontró un perfil de instructor asociado' });
+    }
+
+    const nuevo = await prisma.reporteInstructor.create({
+      data: {
+        id_aprendiz: Number(id_aprendiz),
+        id_instructor: instructor.id_instructor,
+        titulo: titulo.trim(),
+        contenido: contenido.trim(),
+        recomendaciones: recomendaciones || '',
+        tipo: tipo || 'MANUAL',
+        calificacion_general: calificacion_general || null
+      },
+      include: {
+        aprendiz: { include: { usuario: true } },
+        instructor: { include: { usuario: true } }
+      }
+    });
+
+    const NotificationService = require('../services/notification.service');
+    await NotificationService.notificarUsuario(
+      nuevo.aprendiz.id_usuario,
+      `Nuevo Informe del Instructor: ${nuevo.titulo}`,
+      `${nuevo.instructor.usuario.nombre} ${nuevo.instructor.usuario.apellido} te ha enviado un reporte académico individual.`,
+      'REPORTE',
+      '/dashboard?tab=perfil360&subtab=reportes'
+    );
+
+    res.status(201).json({ message: 'Reporte enviado al estudiante exitosamente', reporte: nuevo });
+  } catch (error) {
+    res.status(500).json({ message: 'Error al crear reporte del instructor', error: error.message });
+  }
+};
+
+// 6. Editar reporte individual
+exports.actualizarReporteInstructor = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { titulo, contenido, recomendaciones, calificacion_general } = req.body;
+    const actualizado = await prisma.reporteInstructor.update({
+      where: { id_reporte: Number(id) },
+      data: {
+        ...(titulo && { titulo: titulo.trim() }),
+        ...(contenido && { contenido: contenido.trim() }),
+        ...(recomendaciones !== undefined && { recomendaciones }),
+        ...(calificacion_general !== undefined && { calificacion_general })
+      }
+    });
+    res.json({ message: 'Reporte actualizado exitosamente', reporte: actualizado });
+  } catch (error) {
+    res.status(500).json({ message: 'Error al actualizar reporte', error: error.message });
+  }
+};
+
+// 7. Marcar reporte como leído por el estudiante
+exports.marcarReporteLeido = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const reporte = await prisma.reporteInstructor.update({
+      where: { id_reporte: Number(id) },
+      data: { leido: true }
+    });
+    res.json({ message: 'Reporte marcado como leído', reporte });
+  } catch (error) {
+    res.status(500).json({ message: 'Error al marcar reporte', error: error.message });
+  }
+};
+
+// 8. Eliminación lógica de reporte
+exports.eliminarReporteInstructor = async (req, res) => {
+  try {
+    const { id } = req.params;
+    await prisma.reporteInstructor.update({
+      where: { id_reporte: Number(id) },
+      data: { eliminado_en: new Date() }
+    });
+    res.json({ message: 'Reporte eliminado lógicamente' });
+  } catch (error) {
+    res.status(500).json({ message: 'Error al eliminar reporte', error: error.message });
+  }
+};
+
+// 9. Exportar reportes de instructor a CSV/Excel
+exports.exportarReportesInstructorExcel = async (req, res) => {
+  try {
+    const where = { eliminado_en: null };
+    if (req.user?.rol === 'APRENDIZ') {
+      const aprendiz = await prisma.aprendiz.findUnique({ where: { id_usuario: req.user.id_usuario } });
+      if (aprendiz) where.id_aprendiz = aprendiz.id_aprendiz;
+    } else if (req.query.id_aprendiz) {
+      where.id_aprendiz = Number(req.query.id_aprendiz);
+    }
+
+    const reportes = await prisma.reporteInstructor.findMany({
+      where,
+      include: {
+        aprendiz: { include: { usuario: true } },
+        instructor: { include: { usuario: true } }
+      },
+      orderBy: { fecha_creacion: 'desc' }
+    });
+
+    let csv = '\uFEFF';
+    csv += 'MIS REPORTES E INFORMES DEL INSTRUCTOR - EDUNOVA\n';
+    csv += 'Fecha;Estudiante;Instructor;Tipo;Titulo;Contenido;Recomendaciones;Valoracion\n';
+    reportes.forEach(r => {
+      csv += `"${new Date(r.fecha_creacion).toLocaleDateString()}";"${r.aprendiz.usuario.nombre} ${r.aprendiz.usuario.apellido}";"${r.instructor.usuario.nombre} ${r.instructor.usuario.apellido}";"${r.tipo}";"${r.titulo}";"${(r.contenido || '').replace(/"/g, '""')}";"${(r.recomendaciones || '').replace(/"/g, '""')}";"${r.calificacion_general || ''}"\n`;
+    });
+
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="EDUNOVA_Mis_Reportes_${Date.now()}.csv"`);
+    res.send(csv);
+  } catch (error) {
+    res.status(500).json({ message: 'Error al exportar reportes', error: error.message });
+  }
+};
+

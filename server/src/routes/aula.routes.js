@@ -6,6 +6,8 @@ const { verifyToken, requireRole } = require('../middlewares/auth.middleware');
 router.get('/', controller.getAulas);
 router.get('/:id', controller.getAulaById);
 router.post('/', verifyToken, requireRole('ADMIN', 'INSTRUCTOR'), controller.crearAula);
+router.put('/:id', verifyToken, requireRole('ADMIN', 'INSTRUCTOR'), controller.actualizarAula);
+router.delete('/:id', verifyToken, requireRole('ADMIN', 'INSTRUCTOR'), controller.eliminarAula);
 router.post('/:id_aula/unidades', verifyToken, requireRole('ADMIN', 'INSTRUCTOR'), controller.crearUnidad);
 router.post('/unidades/:id_unidad/materiales', verifyToken, requireRole('ADMIN', 'INSTRUCTOR'), controller.publicarMaterial);
 router.post('/unidades/:id_unidad/actividades', verifyToken, requireRole('ADMIN', 'INSTRUCTOR'), controller.publicarActividad);

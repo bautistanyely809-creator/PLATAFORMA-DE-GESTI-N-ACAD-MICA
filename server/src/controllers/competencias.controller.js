@@ -7,11 +7,12 @@ exports.getCompetenciasPorPrograma = async (req, res) => {
   try {
     const { id_programa } = req.params;
     const competencias = await prisma.competencia.findMany({
-      where: { id_programa: Number(id_programa) },
+      where: { id_programa: Number(id_programa), eliminado_en: null },
       include: {
-        resultados: true,
+        resultados: { where: { eliminado_en: null } },
         programa: { select: { nombre: true, codigo: true } }
-      }
+      },
+      orderBy: { id_competencia: 'asc' }
     });
     res.json(competencias);
   } catch (error) {
@@ -177,6 +178,117 @@ exports.evaluarCompetencia = async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ message: 'Error al evaluar la competencia', error: error.message });
+  }
+};
+
+// 5. Crear nueva competencia
+exports.crearCompetencia = async (req, res) => {
+  try {
+    const { id_programa, codigo, nombre, descripcion, horas_duracion } = req.body;
+    if (!id_programa || !codigo || !nombre) {
+      return res.status(400).json({ message: 'Programa, código y nombre son obligatorios' });
+    }
+    const nueva = await prisma.competencia.create({
+      data: {
+        id_programa: Number(id_programa),
+        codigo: codigo.trim(),
+        nombre: nombre.trim(),
+        descripcion: descripcion || '',
+        horas_duracion: horas_duracion ? Number(horas_duracion) : 120
+      },
+      include: { resultados: true }
+    });
+    res.status(201).json({ message: 'Competencia creada exitosamente', competencia: nueva });
+  } catch (error) {
+    res.status(500).json({ message: 'Error al crear la competencia', error: error.message });
+  }
+};
+
+// 6. Editar competencia
+exports.actualizarCompetencia = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { codigo, nombre, descripcion, horas_duracion } = req.body;
+    const actualizada = await prisma.competencia.update({
+      where: { id_competencia: Number(id) },
+      data: {
+        ...(codigo && { codigo: codigo.trim() }),
+        ...(nombre && { nombre: nombre.trim() }),
+        ...(descripcion !== undefined && { descripcion }),
+        ...(horas_duracion !== undefined && { horas_duracion: Number(horas_duracion) })
+      },
+      include: { resultados: { where: { eliminado_en: null } } }
+    });
+    res.json({ message: 'Competencia actualizada exitosamente', competencia: actualizada });
+  } catch (error) {
+    res.status(500).json({ message: 'Error al actualizar la competencia', error: error.message });
+  }
+};
+
+// 7. Eliminación lógica de competencia
+exports.eliminarCompetencia = async (req, res) => {
+  try {
+    const { id } = req.params;
+    await prisma.competencia.update({
+      where: { id_competencia: Number(id) },
+      data: { eliminado_en: new Date() }
+    });
+    res.json({ message: 'Competencia archivada correctamente (eliminación lógica)' });
+  } catch (error) {
+    res.status(500).json({ message: 'Error al eliminar competencia', error: error.message });
+  }
+};
+
+// 8. Crear RAP
+exports.crearRap = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { codigo, descripcion } = req.body;
+    if (!codigo || !descripcion) {
+      return res.status(400).json({ message: 'Código y descripción del RAP son obligatorios' });
+    }
+    const rap = await prisma.resultadoAprendizaje.create({
+      data: {
+        id_competencia: Number(id),
+        codigo: codigo.trim(),
+        descripcion: descripcion.trim()
+      }
+    });
+    res.status(201).json({ message: 'RAP creado exitosamente', rap });
+  } catch (error) {
+    res.status(500).json({ message: 'Error al crear RAP', error: error.message });
+  }
+};
+
+// 9. Editar RAP
+exports.actualizarRap = async (req, res) => {
+  try {
+    const { id_rap } = req.params;
+    const { codigo, descripcion } = req.body;
+    const rap = await prisma.resultadoAprendizaje.update({
+      where: { id_rap: Number(id_rap) },
+      data: {
+        ...(codigo && { codigo: codigo.trim() }),
+        ...(descripcion && { descripcion: descripcion.trim() })
+      }
+    });
+    res.json({ message: 'RAP actualizado exitosamente', rap });
+  } catch (error) {
+    res.status(500).json({ message: 'Error al actualizar RAP', error: error.message });
+  }
+};
+
+// 10. Eliminación lógica de RAP
+exports.eliminarRap = async (req, res) => {
+  try {
+    const { id_rap } = req.params;
+    await prisma.resultadoAprendizaje.update({
+      where: { id_rap: Number(id_rap) },
+      data: { eliminado_en: new Date() }
+    });
+    res.json({ message: 'RAP eliminado lógicamente' });
+  } catch (error) {
+    res.status(500).json({ message: 'Error al eliminar RAP', error: error.message });
   }
 };
 

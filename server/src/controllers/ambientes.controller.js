@@ -318,3 +318,16 @@ exports.cancelarReserva = async (req, res) => {
   }
 };
 
+exports.eliminarAmbiente = async (req, res) => {
+  try {
+    const { id } = req.params;
+    await prisma.ambiente.update({
+      where: { id_ambiente: Number(id) },
+      data: { eliminado_en: new Date(), estado: 'INACTIVO' }
+    });
+    res.json({ message: 'Ambiente archivado lógicamente' });
+  } catch (error) {
+    res.status(500).json({ message: 'Error al eliminar ambiente', error: error.message });
+  }
+};
+

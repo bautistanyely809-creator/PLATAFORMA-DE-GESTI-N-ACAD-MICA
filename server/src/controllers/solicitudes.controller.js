@@ -257,3 +257,35 @@ exports.responderSolicitud = async (req, res) => {
   }
 };
 
+exports.actualizarSolicitud = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { asunto, descripcion, prioridad, categoria } = req.body;
+    const actualizada = await prisma.solicitudInstitucional.update({
+      where: { id_solicitud: Number(id) },
+      data: {
+        ...(asunto && { asunto }),
+        ...(descripcion && { descripcion }),
+        ...(prioridad && { prioridad }),
+        ...(categoria && { categoria })
+      }
+    });
+    res.json({ message: 'Solicitud actualizada', solicitud: actualizada });
+  } catch (error) {
+    res.status(500).json({ message: 'Error al actualizar solicitud', error: error.message });
+  }
+};
+
+exports.eliminarSolicitud = async (req, res) => {
+  try {
+    const { id } = req.params;
+    await prisma.solicitudInstitucional.update({
+      where: { id_solicitud: Number(id) },
+      data: { eliminado_en: new Date() }
+    });
+    res.json({ message: 'Solicitud archivada lógicamente' });
+  } catch (error) {
+    res.status(500).json({ message: 'Error al eliminar solicitud', error: error.message });
+  }
+};
+
