@@ -238,6 +238,37 @@ export default function Auth({ onLoginSuccess }) {
     setErrorMsg('');
   };
 
+  const handleDemoLogin = async (role) => {
+    const demoMap = {
+      APRENDIZ: 'anyely.valeria@edunova.edu.co',
+      INSTRUCTOR: 'carlos.mendoza@edunova.edu.co',
+      ADMIN: 'admin@edunova.edu.co',
+    };
+    const demoPass = 'edunova2026';
+    setSelectedRole(role);
+    setMode('login');
+    setLoginEmail(demoMap[role]);
+    setLoginPassword(demoPass);
+    setErrorMsg('');
+    setSuccessMsg('');
+    setCargando(true);
+    try {
+      const res = await api.auth.login({
+        correo: demoMap[role],
+        password: demoPass,
+        rol: role,
+      });
+      const userObj = { ...res.user, token: res.token };
+      localStorage.setItem('edunova_current_user', JSON.stringify(userObj));
+      setSuccessMsg(`Acceso demo autorizado (${role}). Redirigiendo...`);
+      setTimeout(() => onLoginSuccess(userObj), 350);
+    } catch (err) {
+      setErrorMsg(err.message || 'No se pudo iniciar sesión en modo demo.');
+    } finally {
+      setCargando(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#101010] text-[#eeeeee] flex flex-col justify-between font-sans antialiased selection:bg-[#eeeeee] selection:text-[#101010]">
       
@@ -343,12 +374,28 @@ export default function Auth({ onLoginSuccess }) {
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-[11px] text-[var(--text-secondary)] space-y-1">
+            <div className="p-3.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-[11px] text-[var(--text-secondary)] space-y-2.5">
               <p className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
                 <Lock size={12} className="text-[var(--brand-primary)]" />
-                <span>Acceso Institucional Protegido</span>
+                <span>Entrada Demo por Perfil</span>
               </p>
-              <p>Autenticación cifrada con JWT y control estricto por rol asignado.</p>
+              <div className="grid grid-cols-3 gap-1.5">
+                {[
+                  { role: 'APRENDIZ', label: 'Aprendiz' },
+                  { role: 'INSTRUCTOR', label: 'Instructor' },
+                  { role: 'ADMIN', label: 'Admin' },
+                ].map((item) => (
+                  <button
+                    key={item.role}
+                    type="button"
+                    disabled={cargando}
+                    onClick={() => handleDemoLogin(item.role)}
+                    className="px-2 py-1.5 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--bg-hover)] border border-[var(--border-subtle)] hover:border-[var(--brand-primary)] text-[var(--text-primary)] font-medium text-[11px] transition-colors disabled:opacity-50"
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
