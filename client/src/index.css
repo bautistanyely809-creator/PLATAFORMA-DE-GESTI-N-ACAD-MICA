@@ -4,58 +4,94 @@
 
 @layer base {
   :root {
-    --brand-primary: #B69A69;
-    --brand-secondary: #D6C3A1;
-    --brand-light: rgba(182, 154, 105, 0.14);
+    /* Marca */
+    --brand-primary: #4056A1;
+    --brand-hover: #344889;
+    --brand-deep: #303F78;
+    --brand-light: #E9ECF8;
     --brand-on-primary: #FFFFFF;
 
-    --bg-canvas: #F7F5F0;
+    --accent-violet: #7968C9;
+    --accent-lavender: #EAE4FC;
+    --accent-turquoise: #268F88;
+    --accent-turquoise-bg: #DDF3F0;
+    --accent-amber: #D99A3D;
+    --accent-amber-bg: #FFF2DC;
+
+    /* Superficies Modo Claro */
+    --bg-canvas: #F5F6FA;
+    --bg-nav: #FFFFFF;
     --bg-surface: #FFFFFF;
-    --bg-surface-2: #EAE5DA;
-    --bg-hover: #EFECE3;
-    --text-primary: #292824;
-    --text-secondary: #77736B;
-    --border-subtle: #E5E0D6;
-    --border-strong: #D4CEC2;
+    --bg-surface-2: #EEF0F7;
+    --bg-elevated: #FFFFFF;
+    --bg-hover: #E9ECF8;
 
-    --semantic-success: #52745D;
-    --semantic-success-bg: rgba(82, 116, 93, 0.12);
-    --semantic-warning: #B47B2B;
-    --semantic-warning-bg: rgba(180, 123, 43, 0.12);
-    --semantic-danger: #B4433B;
-    --semantic-danger-bg: rgba(180, 67, 59, 0.12);
-    --semantic-info: #8C734B;
-    --semantic-info-bg: rgba(182, 154, 105, 0.14);
+    /* Textos y Bordes */
+    --text-primary: #20263A;
+    --text-secondary: #667085;
+    --text-muted: #98A2B3;
+    --border-subtle: #E1E5EF;
+    --border-strong: #EBEDF3;
 
-    --shadow-card: 0 2px 10px -2px rgba(41, 40, 36, 0.05), 0 1px 3px rgba(41, 40, 36, 0.04);
+    /* Semánticos */
+    --semantic-success: #299D69;
+    --semantic-success-bg: #E1F3E9;
+    --semantic-info: #4D91D9;
+    --semantic-info-bg: #E5EFFB;
+    --semantic-warning: #D99A3D;
+    --semantic-warning-bg: #FFF2DC;
+    --semantic-danger: #D95B63;
+    --semantic-danger-bg: #FCE8E9;
+    --semantic-risk: #E88936;
+    --semantic-recovery: #9B83D5;
+
+    --shadow-card: 0 1px 3px rgba(32, 38, 58, 0.05), 0 1px 2px rgba(32, 38, 58, 0.03);
   }
 
   :root.dark,
   [data-theme="dark"] {
-    --brand-primary: #C5A875;
-    --brand-secondary: #A88F63;
-    --brand-light: rgba(197, 168, 117, 0.15);
-    --brand-on-primary: #191916;
+    /* Marca */
+    --brand-primary: #8F9FE8;
+    --brand-hover: #A6B3F0;
+    --brand-deep: #303F78;
+    --brand-light: #303957;
+    --brand-on-primary: #171923;
 
-    --bg-canvas: #191916;
-    --bg-surface: #24231F;
-    --bg-surface-2: #302E28;
-    --bg-hover: #38352E;
-    --text-primary: #F0EDE5;
-    --text-secondary: #B4AEA1;
-    --border-subtle: #3B3830;
-    --border-strong: #4F4B41;
+    --accent-violet: #A99AEF;
+    --accent-lavender: #B9A8F5;
+    --accent-turquoise: #62C4BB;
+    --accent-turquoise-bg: #263F40;
+    --accent-amber: #F0A85B;
+    --accent-amber-bg: #493B2D;
 
-    --semantic-success: #82A58A;
-    --semantic-success-bg: rgba(130, 165, 138, 0.15);
-    --semantic-warning: #D9A45B;
-    --semantic-warning-bg: rgba(217, 164, 91, 0.15);
-    --semantic-danger: #E07A70;
-    --semantic-danger-bg: rgba(224, 122, 112, 0.15);
-    --semantic-info: #C5A875;
-    --semantic-info-bg: rgba(197, 168, 117, 0.15);
+    /* Superficies Modo Oscuro */
+    --bg-canvas: #171923;
+    --bg-nav: #1D2130;
+    --bg-surface: #222532;
+    --bg-surface-2: #2B3041;
+    --bg-elevated: #32384A;
+    --bg-hover: #303957;
 
-    --shadow-card: 0 4px 18px -2px rgba(0, 0, 0, 0.35);
+    /* Textos y Bordes */
+    --text-primary: #F1F2F8;
+    --text-secondary: #A7ADBF;
+    --text-muted: #777F93;
+    --border-subtle: #393F52;
+    --border-strong: #303648;
+
+    /* Semánticos */
+    --semantic-success: #299D69;
+    --semantic-success-bg: #203B30;
+    --semantic-info: #4D91D9;
+    --semantic-info-bg: #263950;
+    --semantic-warning: #D99A3D;
+    --semantic-warning-bg: #493B2D;
+    --semantic-danger: #D95B63;
+    --semantic-danger-bg: #482B33;
+    --semantic-risk: #E88936;
+    --semantic-recovery: #9B83D5;
+
+    --shadow-card: 0 4px 16px -2px rgba(10, 12, 20, 0.35);
   }
 
   html {
@@ -69,12 +105,19 @@
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     min-height: 100vh;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
 /* ============================================================ */
-/* COMPONENTES SEMÁNTICOS EDUNOVA (MARFIL / GRAFITO / CHAMPAGNE)*/
+/* COMPONENTES GLOBALES EDUNOVA — DIGITAL LEARNING EXPERIENCE   */
 /* ============================================================ */
 
 .edu-card {
@@ -96,11 +139,11 @@
   color: var(--brand-on-primary);
   border-radius: 8px;
   font-weight: 600;
-  transition: opacity 0.15s ease, transform 0.1s ease;
+  transition: background-color 0.15s ease, transform 0.1s ease;
 }
 
 .edu-btn-primary:hover {
-  opacity: 0.9;
+  background-color: var(--brand-hover);
 }
 
 .edu-btn-secondary {
@@ -118,7 +161,7 @@
 }
 
 /* ============================================================ */
-/* UNIFICACIÓN DE SUPERFICIES Y ELIMINACIÓN TOTAL DEL AZUL      */
+/* UNIFICACIÓN DE SUPERFICIES Y ESTADOS EN TODOS LOS MÓDULOS    */
 /* ============================================================ */
 
 .bg-\[\#101010\],
@@ -161,7 +204,7 @@
   color: var(--text-secondary) !important;
 }
 
-/* Botones primarios legacy -> Dorado Champagne */
+/* Botones primarios legacy -> Índigo Institucional */
 .bg-\[\#fafafa\] {
   background-color: var(--brand-primary) !important;
   color: var(--brand-on-primary) !important;
@@ -170,42 +213,36 @@
 
 .bg-\[\#fafafa\]:hover,
 .hover\:bg-white:hover.bg-\[\#fafafa\] {
-  opacity: 0.9;
+  background-color: var(--brand-hover) !important;
 }
 
-/* Acentos legacy (#ee6018) y residuales azules -> Dorado Champagne */
-.text-\[\#ee6018\],
+/* Acentos legacy -> Índigo / Turquesa / Semánticos */
+.text-\[\#ee6018\] {
+  color: var(--brand-primary) !important;
+}
+
+.border-\[\#ee6018\],
+.border-l-\[\#ee6018\] {
+  border-color: var(--brand-primary) !important;
+}
+
 .text-\[\#38bdf8\],
 .text-\[\#3978F6\],
 .text-\[\#60a5fa\] {
-  color: var(--brand-primary) !important;
+  color: var(--semantic-info) !important;
 }
 
 .bg-\[\#38bdf8\],
 .bg-\[\#3978F6\] {
-  background-color: var(--brand-primary) !important;
-  color: var(--brand-on-primary) !important;
+  background-color: var(--semantic-info) !important;
+  color: #FFFFFF !important;
 }
 
-.bg-\[\#38bdf8\]\/20,
-.bg-\[\#3978F6\]\/10,
-.bg-\[\#60a5fa\]\/15 {
-  background-color: var(--brand-light) !important;
-}
-
-.border-\[\#ee6018\],
-.border-l-\[\#ee6018\],
-.border-\[\#38bdf8\],
-.border-\[\#3978F6\]\/40 {
-  border-color: var(--brand-primary) !important;
-}
-
-/* Verde satisfactorio institucional (#52745D / #82A58A) */
 .text-\[\#a0ca92\] {
   color: var(--semantic-success) !important;
 }
 
-/* Inputs, selects y textareas coherentes en ambos temas */
+/* Inputs, selects y textareas */
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 select,
 textarea {
@@ -222,7 +259,7 @@ textarea:focus {
   box-shadow: 0 0 0 3px var(--brand-light);
 }
 
-/* Scrollbar elegante */
+/* Scrollbar limpio */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -233,7 +270,7 @@ textarea:focus {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
+  background: var(--border-subtle);
   border-radius: 9999px;
 }
 

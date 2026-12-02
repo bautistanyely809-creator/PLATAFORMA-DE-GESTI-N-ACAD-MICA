@@ -42,42 +42,42 @@ export default function Sidebar({
     {
       group: 'Núcleo Académico',
       items: [
-        { id: 'dashboard', label: 'Panel de Control', icon: LayoutDashboard },
-        { id: 'competencias', label: 'Competencias y RAPs', icon: Award },
-        { id: 'evidencias', label: 'Gestión de Evidencias', icon: ClipboardList },
-        { id: 'recuperaciones', label: 'Recuperaciones', icon: RotateCcw },
-        { id: 'asistencia', label: 'Control de Asistencia', icon: CalendarCheck },
+        { id: 'dashboard', label: 'Panel de Control', icon: LayoutDashboard, accent: 'text-[#4056A1] dark:text-[#8F9FE8]' },
+        { id: 'competencias', label: 'Competencias y RAPs', icon: Award, accent: 'text-[#4056A1] dark:text-[#8F9FE8]' },
+        { id: 'evidencias', label: 'Gestión de Evidencias', icon: ClipboardList, accent: 'text-[#268F88] dark:text-[#62C4BB]' },
+        { id: 'recuperaciones', label: 'Recuperaciones', icon: RotateCcw, accent: 'text-[#9B83D5]' },
+        { id: 'asistencia', label: 'Control de Asistencia', icon: CalendarCheck, accent: 'text-[#4D91D9]' },
       ]
     },
     ...(user?.rol === 'ADMIN' ? [{
       group: 'Gestión Institucional',
       items: [
-        { id: 'usuarios', label: 'Directorio de Usuarios', icon: Users },
-        { id: 'academico', label: 'Estructura Curricular', icon: Layers }
+        { id: 'usuarios', label: 'Directorio de Usuarios', icon: Users, accent: 'text-[#4056A1] dark:text-[#8F9FE8]' },
+        { id: 'academico', label: 'Estructura Curricular', icon: Layers, accent: 'text-[#4056A1] dark:text-[#8F9FE8]' }
       ]
     }] : []),
     {
       group: 'Analítica y Comunicaciones',
       items: [
-        { id: 'reportes', label: 'Reportes PDF y Excel', icon: BarChart3 },
-        { id: 'notificaciones', label: 'Notificaciones', icon: Bell },
+        { id: 'reportes', label: 'Reportes PDF y Excel', icon: BarChart3, accent: 'text-[#7968C9] dark:text-[#A99AEF]' },
+        { id: 'notificaciones', label: 'Notificaciones', icon: Bell, accent: 'text-[#4D91D9]' },
       ]
     },
     {
       group: 'Inteligencia Artificial',
       items: [
-        { id: 'ai', label: 'EDUNOVA AI', icon: Sparkles, badge: 'En vivo' },
+        { id: 'ai', label: 'EDUNOVA AI', icon: Sparkles, badge: 'En vivo', accent: 'text-[#7968C9] dark:text-[#B9A8F5]' },
       ]
     },
     {
       group: 'Módulos de Expansión',
       items: [
-        { id: 'calendario', label: 'Calendario Académico', icon: Calendar },
-        { id: 'perfil360', label: 'Perfil Académico 360°', icon: UserCheck },
-        { id: 'alertas', label: 'Alertas Tempranas', icon: AlertTriangle, badge: 'Preventivo' },
-        { id: 'aula_virtual', label: 'Aula Virtual LMS', icon: BookOpen },
-        { id: 'ambientes', label: 'Gestión de Ambientes', icon: Building2 },
-        { id: 'solicitudes', label: 'Centro de Solicitudes', icon: FileText },
+        { id: 'calendario', label: 'Calendario Académico', icon: Calendar, accent: 'text-[#D99A3D] dark:text-[#F0A85B]' },
+        { id: 'perfil360', label: 'Perfil Académico 360°', icon: UserCheck, accent: 'text-[#4056A1] dark:text-[#8F9FE8]' },
+        { id: 'alertas', label: 'Alertas Tempranas', icon: AlertTriangle, badge: 'Preventivo', accent: 'text-[#E88936]' },
+        { id: 'aula_virtual', label: 'Aula Virtual LMS', icon: BookOpen, accent: 'text-[#4056A1] dark:text-[#8F9FE8]' },
+        { id: 'ambientes', label: 'Gestión de Ambientes', icon: Building2, accent: 'text-[#268F88] dark:text-[#62C4BB]' },
+        { id: 'solicitudes', label: 'Centro de Solicitudes', icon: FileText, accent: 'text-[#268F88] dark:text-[#62C4BB]' },
       ]
     }
   ];
@@ -104,7 +104,7 @@ export default function Sidebar({
         aria-label="Menú principal"
         className={`
           fixed lg:static top-0 bottom-0 left-0 z-50
-          bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] flex flex-col justify-between
+          bg-[var(--bg-nav)] border-r border-[var(--border-subtle)] flex flex-col justify-between
           transition-all duration-200 ease-in-out
           ${isCollapsed ? 'w-[72px]' : 'w-64'}
           ${isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
@@ -188,7 +188,7 @@ export default function Sidebar({
                           <div className="flex items-center gap-2.5 min-w-0">
                             <Icon
                               size={17}
-                              className={`shrink-0 ${isActive ? 'text-[var(--brand-primary)]' : 'text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]'}`}
+                              className={`shrink-0 ${isActive ? 'text-[var(--brand-primary)]' : (item.accent || 'text-[var(--text-secondary)]')}`}
                             />
                             {!isCollapsed && (
                               <span className="truncate">{item.label}</span>
@@ -198,8 +198,8 @@ export default function Sidebar({
                           {!isCollapsed && item.badge && (
                             <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full shrink-0 ${
                               item.id === 'alertas'
-                                ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
-                                : 'bg-[var(--brand-light)] text-[var(--brand-primary)]'
+                                ? 'bg-[#FFF2DC] dark:bg-[#493B2D] text-[#D99A3D] dark:text-[#F0A85B]'
+                                : 'bg-[#EAE4FC] dark:bg-[#2B3041] text-[#7968C9] dark:text-[#B9A8F5]'
                             }`}>
                               {item.badge}
                             </span>

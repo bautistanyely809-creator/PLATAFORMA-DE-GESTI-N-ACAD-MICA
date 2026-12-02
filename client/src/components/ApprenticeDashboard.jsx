@@ -271,10 +271,10 @@ function GraduationCapBadge() {
 
 function KpiCard({ title, value, subtitle, icon: Icon, tone, onClick }) {
   const tones = {
-    blue: 'bg-[var(--brand-light)] text-[var(--brand-primary)]',
-    emerald: 'bg-[#52745D]/12 text-[#52745D] dark:text-[#82A58A]',
-    amber: 'bg-amber-500/12 text-amber-700 dark:text-amber-400',
-    indigo: 'bg-[var(--bg-surface-2)] text-[var(--text-primary)]',
+    blue: 'bg-[#E5EFFB] dark:bg-[#263950] text-[#4D91D9]',
+    emerald: 'bg-[#DDF3F0] dark:bg-[#263F40] text-[#268F88] dark:text-[#62C4BB]',
+    amber: 'bg-[#FFF2DC] dark:bg-[#493B2D] text-[#D99A3D] dark:text-[#F0A85B]',
+    indigo: 'bg-[#EAE4FC] dark:bg-[#303957] text-[#7968C9] dark:text-[#B9A8F5]',
   };
   return (
     <button

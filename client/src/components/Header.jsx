@@ -126,7 +126,7 @@ export default function Header({ user, activeTab = 'dashboard', onLogout, onTogg
   }, [debouncedQuery, user?.rol]);
 
   return (
-    <header className="h-16 px-4 sm:px-6 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] flex items-center justify-between gap-4 shrink-0 sticky top-0 z-30">
+    <header className="h-16 px-4 sm:px-6 bg-[var(--bg-nav)] border-b border-[var(--border-subtle)] flex items-center justify-between gap-4 shrink-0 sticky top-0 z-30">
       {/* Izquierda: Menú móvil + Breadcrumbs */}
       <div className="flex items-center gap-3 min-w-0">
         <button

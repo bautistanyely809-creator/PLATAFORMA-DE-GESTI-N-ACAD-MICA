@@ -73,21 +73,21 @@ export default function AiModule({ user }) {
     <div className="space-y-6 max-w-7xl mx-auto animate-fadeIn font-sans">
       
       {/* Header Módulo 7 */}
-      <div className="bg-[#1d1a18] p-6 rounded-[10px] border border-[#3d3a39] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="edu-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-[3px] bg-[#101010] text-[#fafafa] font-mono text-[10px] uppercase tracking-wider mb-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#ee6018] animate-pulse"></span>
-            <span>MÓDULO 07 // EDUNOVA AI CON DATOS ACADÉMICOS REALES</span>
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#EAE4FC] dark:bg-[#2B3041] text-[#7968C9] dark:text-[#B9A8F5] text-[11px] font-semibold mb-2">
+            <Sparkles size={12} />
+            <span>EDUNOVA AI · Inteligencia Académica</span>
           </div>
-          <h2 className="text-xl font-normal text-[#eeeeee] tracking-tight">
-            Asistente Pedagógico Contextual de Alto Rendimiento
+          <h2 className="font-display text-xl font-bold text-[var(--text-primary)] tracking-tight">
+            Asistente Pedagógico Contextual
           </h2>
-          <p className="text-xs text-[#8c8682] mt-0.5">
+          <p className="text-xs text-[var(--text-secondary)] mt-0.5">
             Consultas inteligentes contextualizadas mediante conexión directa a la base de datos MySQL 8
           </p>
         </div>
 
-        <div className="flex items-center gap-2 font-mono text-xs text-[#a0ca92] bg-[#101010] border border-[#a0ca92]/40 px-3 py-1.5 rounded-[3px]">
+        <div className="flex items-center gap-2 text-xs font-medium text-[#299D69] bg-[#E1F3E9] dark:bg-[#203B30] border border-[#299D69]/30 px-3 py-1.5 rounded-lg self-start md:self-auto">
           <Database size={13} />
           <span>MYSQL 8 // CONECTADO</span>
         </div>
