@@ -1,5 +1,5 @@
 /**
- * Identidad Visual Global y Emojis Fijos por Rol en EDUNOVA
+ * Identidad Visual Global por Rol en EDUNOVA (Marfil / Grafito / Champagne)
  */
 
 export const ROLE_IDENTITY = {
@@ -7,21 +7,21 @@ export const ROLE_IDENTITY = {
     emoji: '🛡️',
     label: 'Administrador',
     shortLabel: 'ADMIN',
-    badgeClass: 'bg-[#ee6018]/15 text-[#ee6018] border-[#ee6018]/40',
+    badgeClass: 'bg-[#B69A69]/15 text-[#B69A69] dark:text-[#C5A875] border-[#B69A69]/35',
     greeting: 'Panel de Dirección'
   },
   INSTRUCTOR: {
     emoji: '👨‍🏫',
     label: 'Instructor',
     shortLabel: 'DOCENTE',
-    badgeClass: 'bg-[#a0ca92]/15 text-[#a0ca92] border-[#a0ca92]/40',
+    badgeClass: 'bg-[#EAE5DA] dark:bg-[#302E28] text-[#292824] dark:text-[#F0EDE5] border-[#E5E0D6] dark:border-[#3B3830]',
     greeting: 'Portal Docente'
   },
   APRENDIZ: {
     emoji: '🎓',
     label: 'Aprendiz',
     shortLabel: 'ADSO',
-    badgeClass: 'bg-[#60a5fa]/15 text-[#60a5fa] border-[#60a5fa]/40',
+    badgeClass: 'bg-[#52745D]/12 text-[#52745D] dark:text-[#82A58A] border-[#52745D]/30',
     greeting: 'Portal del Aprendiz'
   }
 };

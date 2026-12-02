@@ -399,7 +399,7 @@ export default function EvidenciasModule({ user }) {
                                   href={ent.archivo_url}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="inline-flex items-center gap-1 text-[10px] text-[#60a5fa] hover:underline"
+                                  className="inline-flex items-center gap-1 text-[10px] text-[var(--brand-primary)] hover:underline"
                                 >
                                   <Download size={11} /> Ver / Descargar
                                 </a>

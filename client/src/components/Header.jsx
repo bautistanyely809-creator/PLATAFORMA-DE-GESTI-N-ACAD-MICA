@@ -220,7 +220,7 @@ export default function Header({ user, activeTab = 'dashboard', onLogout, onTogg
           >
             <Bell size={16} />
             {totalNoLeidas > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center shadow-sm">
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--brand-primary)] text-[var(--brand-on-primary)] text-[10px] font-bold flex items-center justify-center shadow-sm">
                 {totalNoLeidas > 9 ? '9+' : totalNoLeidas}
               </span>
             )}
@@ -254,7 +254,7 @@ export default function Header({ user, activeTab = 'dashboard', onLogout, onTogg
                   <button
                     key={item.id_notificacion}
                     onClick={() => handleClickNotificacion(item)}
-                    className={`w-full text-left p-2.5 bg-[var(--bg-surface-2)] hover:bg-[var(--bg-hover)] rounded-lg border border-[var(--border-subtle)] space-y-1 transition-colors ${!item.leida ? 'border-l-4 border-l-blue-600' : 'opacity-75'}`}
+                    className={`w-full text-left p-2.5 bg-[var(--bg-surface-2)] hover:bg-[var(--bg-hover)] rounded-lg border border-[var(--border-subtle)] space-y-1 transition-colors ${!item.leida ? 'border-l-4 border-l-[var(--brand-primary)]' : 'opacity-75'}`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-[var(--text-primary)] truncate">

@@ -25,14 +25,14 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['Inter', 'Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
-        display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'Manrope', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['Manrope', 'Inter', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       boxShadow: {
-        'soft': '0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04)',
-        'card': '0 4px 16px -2px rgba(15, 23, 42, 0.06)',
-        'modal': '0 20px 40px -12px rgba(15, 23, 42, 0.18)',
+        'soft': '0 1px 3px rgba(41, 40, 36, 0.05), 0 1px 2px rgba(41, 40, 36, 0.04)',
+        'card': '0 4px 18px -2px rgba(41, 40, 36, 0.06)',
+        'modal': '0 20px 44px -12px rgba(25, 25, 22, 0.22)',
       }
     },
   },

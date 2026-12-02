@@ -4,65 +4,65 @@
 
 @layer base {
   :root {
-    --brand-primary: #2563EB;
-    --brand-secondary: #3B82F6;
-    --brand-light: #DBEAFE;
-    --brand-accent: #F97316;
+    --brand-primary: #B69A69;
+    --brand-secondary: #D6C3A1;
+    --brand-light: rgba(182, 154, 105, 0.14);
+    --brand-on-primary: #FFFFFF;
 
-    --bg-canvas: #F5F7FB;
+    --bg-canvas: #F7F5F0;
     --bg-surface: #FFFFFF;
-    --bg-surface-2: #F1F5F9;
-    --bg-hover: #EEF2F8;
-    --text-primary: #172B4D;
-    --text-secondary: #64748B;
-    --border-subtle: #E2E8F0;
-    --border-strong: #CBD5E1;
+    --bg-surface-2: #EAE5DA;
+    --bg-hover: #EFECE3;
+    --text-primary: #292824;
+    --text-secondary: #77736B;
+    --border-subtle: #E5E0D6;
+    --border-strong: #D4CEC2;
 
-    --semantic-success: #16A34A;
-    --semantic-success-bg: #DCFCE7;
-    --semantic-warning: #D97706;
-    --semantic-warning-bg: #FEF3C7;
-    --semantic-danger: #DC2626;
-    --semantic-danger-bg: #FEE2E2;
-    --semantic-info: #2563EB;
-    --semantic-info-bg: #DBEAFE;
+    --semantic-success: #52745D;
+    --semantic-success-bg: rgba(82, 116, 93, 0.12);
+    --semantic-warning: #B47B2B;
+    --semantic-warning-bg: rgba(180, 123, 43, 0.12);
+    --semantic-danger: #B4433B;
+    --semantic-danger-bg: rgba(180, 67, 59, 0.12);
+    --semantic-info: #8C734B;
+    --semantic-info-bg: rgba(182, 154, 105, 0.14);
 
-    --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-card: 0 2px 10px -2px rgba(41, 40, 36, 0.05), 0 1px 3px rgba(41, 40, 36, 0.04);
   }
 
   :root.dark,
   [data-theme="dark"] {
-    --brand-primary: #60A5FA;
-    --brand-secondary: #3B82F6;
-    --brand-light: rgba(59, 130, 246, 0.16);
-    --brand-accent: #FB923C;
+    --brand-primary: #C5A875;
+    --brand-secondary: #A88F63;
+    --brand-light: rgba(197, 168, 117, 0.15);
+    --brand-on-primary: #191916;
 
-    --bg-canvas: #0D1424;
-    --bg-surface: #172238;
-    --bg-surface-2: #1E2D45;
-    --bg-hover: #243552;
-    --text-primary: #E5EDF8;
-    --text-secondary: #94A3B8;
-    --border-subtle: #293B55;
-    --border-strong: #374E6E;
+    --bg-canvas: #191916;
+    --bg-surface: #24231F;
+    --bg-surface-2: #302E28;
+    --bg-hover: #38352E;
+    --text-primary: #F0EDE5;
+    --text-secondary: #B4AEA1;
+    --border-subtle: #3B3830;
+    --border-strong: #4F4B41;
 
-    --semantic-success: #4ADE80;
-    --semantic-success-bg: rgba(74, 222, 128, 0.14);
-    --semantic-warning: #FBBF24;
-    --semantic-warning-bg: rgba(251, 191, 36, 0.14);
-    --semantic-danger: #F87171;
-    --semantic-danger-bg: rgba(248, 113, 113, 0.14);
-    --semantic-info: #60A5FA;
-    --semantic-info-bg: rgba(96, 165, 250, 0.16);
+    --semantic-success: #82A58A;
+    --semantic-success-bg: rgba(130, 165, 138, 0.15);
+    --semantic-warning: #D9A45B;
+    --semantic-warning-bg: rgba(217, 164, 91, 0.15);
+    --semantic-danger: #E07A70;
+    --semantic-danger-bg: rgba(224, 122, 112, 0.15);
+    --semantic-info: #C5A875;
+    --semantic-info-bg: rgba(197, 168, 117, 0.15);
 
-    --shadow-card: 0 4px 16px -2px rgba(2, 6, 23, 0.35);
+    --shadow-card: 0 4px 18px -2px rgba(0, 0, 0, 0.35);
   }
 
   html {
     scroll-behavior: smooth;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', 'Manrope', system-ui, -apple-system, sans-serif;
   }
 
   body {
@@ -74,7 +74,7 @@
 }
 
 /* ============================================================ */
-/* COMPONENTES SEMÁNTICOS EDUNOVA                               */
+/* COMPONENTES SEMÁNTICOS EDUNOVA (MARFIL / GRAFITO / CHAMPAGNE)*/
 /* ============================================================ */
 
 .edu-card {
@@ -92,15 +92,15 @@
 }
 
 .edu-btn-primary {
-  background-color: #2563EB;
-  color: #FFFFFF;
+  background-color: var(--brand-primary);
+  color: var(--brand-on-primary);
   border-radius: 8px;
-  font-weight: 500;
-  transition: background-color 0.15s ease, transform 0.1s ease;
+  font-weight: 600;
+  transition: opacity 0.15s ease, transform 0.1s ease;
 }
 
 .edu-btn-primary:hover {
-  background-color: #1D4ED8;
+  opacity: 0.9;
 }
 
 .edu-btn-secondary {
@@ -117,23 +117,8 @@
   border-color: var(--border-strong);
 }
 
-.edu-input {
-  background-color: var(--bg-surface);
-  color: var(--text-primary);
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.edu-input:focus {
-  outline: none;
-  border-color: var(--brand-primary);
-  box-shadow: 0 0 0 3px var(--brand-light);
-}
-
 /* ============================================================ */
-/* ADAPTACIÓN UNIFICADA DE SUPERFICIES LEGACY EN AMBOS TEMAS    */
-/* Garantiza contraste y coherencia 100% en todos los módulos   */
+/* UNIFICACIÓN DE SUPERFICIES Y ELIMINACIÓN TOTAL DEL AZUL      */
 /* ============================================================ */
 
 .bg-\[\#101010\],
@@ -176,29 +161,46 @@
   color: var(--text-secondary) !important;
 }
 
-/* Botones primarios legacy (#fafafa bg + #101010 text) -> Azul Institucional */
+/* Botones primarios legacy -> Dorado Champagne */
 .bg-\[\#fafafa\] {
-  background-color: #2563EB !important;
-  color: #FFFFFF !important;
-  border-color: #2563EB !important;
+  background-color: var(--brand-primary) !important;
+  color: var(--brand-on-primary) !important;
+  border-color: var(--brand-primary) !important;
 }
 
 .bg-\[\#fafafa\]:hover,
 .hover\:bg-white:hover.bg-\[\#fafafa\] {
-  background-color: #1D4ED8 !important;
+  opacity: 0.9;
 }
 
-/* Acento principal (#ee6018) -> Azul Institucional en texto/bordes de foco */
-.text-\[\#ee6018\] {
+/* Acentos legacy (#ee6018) y residuales azules -> Dorado Champagne */
+.text-\[\#ee6018\],
+.text-\[\#38bdf8\],
+.text-\[\#3978F6\],
+.text-\[\#60a5fa\] {
   color: var(--brand-primary) !important;
 }
 
+.bg-\[\#38bdf8\],
+.bg-\[\#3978F6\] {
+  background-color: var(--brand-primary) !important;
+  color: var(--brand-on-primary) !important;
+}
+
+.bg-\[\#38bdf8\]\/20,
+.bg-\[\#3978F6\]\/10,
+.bg-\[\#60a5fa\]\/15 {
+  background-color: var(--brand-light) !important;
+}
+
 .border-\[\#ee6018\],
-.border-l-\[\#ee6018\] {
+.border-l-\[\#ee6018\],
+.border-\[\#38bdf8\],
+.border-\[\#3978F6\]\/40 {
   border-color: var(--brand-primary) !important;
 }
 
-/* Estado positivo (#a0ca92) -> Verde semántico legible */
+/* Verde satisfactorio institucional (#52745D / #82A58A) */
 .text-\[\#a0ca92\] {
   color: var(--semantic-success) !important;
 }
@@ -220,7 +222,7 @@ textarea:focus {
   box-shadow: 0 0 0 3px var(--brand-light);
 }
 
-/* Scrollbar limpio */
+/* Scrollbar elegante */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

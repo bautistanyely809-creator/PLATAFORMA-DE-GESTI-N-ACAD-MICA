@@ -53,31 +53,22 @@ export default function Auth({ onLoginSuccess }) {
 
   const roleConfig = {
     APRENDIZ: {
-      code: 'PORTAL_01',
       title: 'Portal del Aprendiz',
-      subtitle: 'Calificaciones, asistencia y tutor de IA',
+      subtitle: 'Calificaciones, evidencias, asistencia y tutor IA',
       icon: Users,
-      badge: 'APRENDIZ ADSO',
-      demoEmail: 'anyely.valeria@edunova.edu.co',
-      demoPass: 'edunova2026'
+      badge: 'ADSO'
     },
     INSTRUCTOR: {
-      code: 'PORTAL_02',
       title: 'Portal del Instructor',
-      subtitle: 'Evaluación de evidencias, libro de notas y fichas',
+      subtitle: 'Evaluación de evidencias, seguimiento y fichas',
       icon: GraduationCap,
-      badge: 'DOCENTE TITULAR',
-      demoEmail: 'carlos.mendoza@edunova.edu.co',
-      demoPass: 'edunova2026'
+      badge: 'DOCENTE'
     },
     ADMIN: {
-      code: 'PORTAL_03',
       title: 'Administración Central',
-      subtitle: 'Gestión de directorio, rutas curriculares y telemetría',
+      subtitle: 'Directorio institucional, currículos y analítica',
       icon: ShieldCheck,
-      badge: 'ADMINISTRADOR',
-      demoEmail: 'admin@edunova.edu.co',
-      demoPass: 'edunova2026'
+      badge: 'ADMIN'
     }
   };
 
@@ -242,10 +233,8 @@ export default function Auth({ onLoginSuccess }) {
     }
   };
 
-  const loadDemoCredentials = (role) => {
+  const selectPortal = (role) => {
     setSelectedRole(role);
-    setLoginEmail(roleConfig[role].demoEmail);
-    setLoginPassword(roleConfig[role].demoPass);
     setErrorMsg('');
   };
 
@@ -255,7 +244,7 @@ export default function Auth({ onLoginSuccess }) {
       {/* Encabezado Superior */}
       <header className="h-16 px-6 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold overflow-hidden shadow-sm">
+          <div className="w-9 h-9 rounded-xl bg-[var(--brand-primary)] text-[var(--brand-on-primary)] flex items-center justify-center font-bold overflow-hidden shadow-sm">
             <img
               src="/edunova-logo.png"
               alt="EDUNOVA"
@@ -312,80 +301,54 @@ export default function Auth({ onLoginSuccess }) {
               </p>
 
               {/* Botones de Roles */}
-              <div className="space-y-2 pt-2">
-                {/* 1. APRENDIZ */}
-                <button
-                  type="button"
-                  onClick={() => loadDemoCredentials('APRENDIZ')}
-                  className={`w-full flex items-center justify-between p-3 rounded-[3px] border text-left transition-colors duration-150 ${
-                    selectedRole === 'APRENDIZ'
-                      ? 'bg-[#1d1a18] border-[#eeeeee] text-[#eeeeee]'
-                      : 'bg-[#101010] border-[#3d3a39] text-[#8a8380] hover:text-[#eeeeee] hover:border-[#8a8380]'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <Users size={16} className={selectedRole === 'APRENDIZ' ? 'text-[#a0ca92]' : 'text-[#8a8380]'} />
-                    <div>
-                      <p className="text-xs font-normal text-[#eeeeee]">Portal del Aprendiz</p>
-                      <p className="font-mono text-[10px] text-[#8a8380]">Calificaciones, asistencia y tutor de IA</p>
-                    </div>
-                  </div>
-                  <span className="font-mono text-[9px] text-[#a0ca92] bg-[#a0ca92]/10 px-1.5 py-0.5 rounded-[2px] border border-[#a0ca92]/20">
-                    ADSO
-                  </span>
-                </button>
-
-                {/* 2. INSTRUCTOR */}
-                <button
-                  type="button"
-                  onClick={() => loadDemoCredentials('INSTRUCTOR')}
-                  className={`w-full flex items-center justify-between p-3 rounded-[3px] border text-left transition-colors duration-150 ${
-                    selectedRole === 'INSTRUCTOR'
-                      ? 'bg-[#1d1a18] border-[#eeeeee] text-[#eeeeee]'
-                      : 'bg-[#101010] border-[#3d3a39] text-[#8a8380] hover:text-[#eeeeee] hover:border-[#8a8380]'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <GraduationCap size={16} className={selectedRole === 'INSTRUCTOR' ? 'text-[#ee6018]' : 'text-[#8a8380]'} />
-                    <div>
-                      <p className="text-xs font-normal text-[#eeeeee]">Portal del Instructor</p>
-                      <p className="font-mono text-[10px] text-[#8a8380]">Evaluación de evidencias y libro de notas</p>
-                    </div>
-                  </div>
-                  <span className="font-mono text-[9px] text-[#ee6018] bg-[#ee6018]/10 px-1.5 py-0.5 rounded-[2px] border border-[#ee6018]/20">
-                    DOCENTE
-                  </span>
-                </button>
-
-                {/* 3. ADMIN */}
-                <button
-                  type="button"
-                  onClick={() => loadDemoCredentials('ADMIN')}
-                  className={`w-full flex items-center justify-between p-3 rounded-[3px] border text-left transition-colors duration-150 ${
-                    selectedRole === 'ADMIN'
-                      ? 'bg-[#1d1a18] border-[#eeeeee] text-[#eeeeee]'
-                      : 'bg-[#101010] border-[#3d3a39] text-[#8a8380] hover:text-[#eeeeee] hover:border-[#8a8380]'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <ShieldCheck size={16} className={selectedRole === 'ADMIN' ? 'text-[#fafafa]' : 'text-[#8a8380]'} />
-                    <div>
-                      <p className="text-xs font-normal text-[#eeeeee]">Administración Central</p>
-                      <p className="font-mono text-[10px] text-[#8a8380]">Directorio, rutas curriculares y telemetría</p>
-                    </div>
-                  </div>
-                  <span className="font-mono text-[9px] text-[#fafafa] bg-[#eeeeee]/10 px-1.5 py-0.5 rounded-[2px] border border-[#3d3a39]">
-                    ADMIN
-                  </span>
-                </button>
+              <div className="space-y-2.5 pt-2">
+                {(['APRENDIZ', 'INSTRUCTOR', 'ADMIN']).map((roleKey) => {
+                  const info = roleConfig[roleKey];
+                  const Icon = info.icon;
+                  const isSelected = selectedRole === roleKey;
+                  return (
+                    <button
+                      key={roleKey}
+                      type="button"
+                      onClick={() => selectPortal(roleKey)}
+                      className={`w-full flex items-center justify-between p-3.5 rounded-xl border text-left transition-all duration-150 ${
+                        isSelected
+                          ? 'bg-[var(--bg-surface)] border-[var(--brand-primary)] shadow-sm ring-1 ring-[var(--brand-primary)]/40'
+                          : 'bg-[var(--bg-surface-2)]/60 border-[var(--border-subtle)] hover:bg-[var(--bg-surface)] hover:border-[var(--border-strong)]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className={`w-9 h-9 rounded-lg flex items-center justify-center border ${
+                          isSelected
+                            ? 'bg-[var(--brand-light)] border-[var(--brand-primary)]/40 text-[var(--brand-primary)]'
+                            : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
+                        }`}>
+                          <Icon size={17} />
+                        </div>
+                        <div>
+                          <p className="text-xs font-semibold text-[var(--text-primary)]">{info.title}</p>
+                          <p className="text-[11px] text-[var(--text-secondary)]">{info.subtitle}</p>
+                        </div>
+                      </div>
+                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border ${
+                        isSelected
+                          ? 'bg-[var(--brand-light)] text-[var(--brand-primary)] border-[var(--brand-primary)]/40'
+                          : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
+                      }`}>
+                        {info.badge}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            {/* Credenciales Demo Rápidas */}
-            <div className="p-3 bg-[#1d1a18] border border-[#3d3a39] rounded-[3px] font-mono text-[10px] text-[#8a8380] space-y-1">
-              <span className="text-[#a0ca92] uppercase font-bold block mb-1">ACCESO RÁPIDO DISPONIBLE</span>
-              <p>Correo: <span className="text-[#eeeeee]">{currentRoleInfo.demoEmail}</span></p>
-              <p>Clave: <span className="text-[#eeeeee]">{currentRoleInfo.demoPass}</span></p>
+            <div className="p-3.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-[11px] text-[var(--text-secondary)] space-y-1">
+              <p className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+                <Lock size={12} className="text-[var(--brand-primary)]" />
+                <span>Acceso Institucional Protegido</span>
+              </p>
+              <p>Autenticación cifrada con JWT y control estricto por rol asignado.</p>
             </div>
           </div>
 
@@ -397,10 +360,10 @@ export default function Auth({ onLoginSuccess }) {
                 <button
                   type="button"
                   onClick={() => { setMode('login'); setErrorMsg(''); setSuccessMsg(''); }}
-                  className={`px-3 py-1.5 font-mono text-xs uppercase rounded-[3px] transition-colors ${
+                  className={`px-3.5 py-1.5 text-xs rounded-lg transition-colors ${
                     mode === 'login'
-                      ? 'bg-[#eeeeee] text-[#101010] font-medium'
-                      : 'text-[#8a8380] hover:text-[#eeeeee]'
+                      ? 'bg-[var(--brand-primary)] text-[var(--brand-on-primary)] font-semibold shadow-sm'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium'
                   }`}
                 >
                   Iniciar Sesión
@@ -409,10 +372,10 @@ export default function Auth({ onLoginSuccess }) {
                 <button
                   type="button"
                   onClick={() => { setMode('registro'); setErrorMsg(''); setSuccessMsg(''); }}
-                  className={`px-3 py-1.5 font-mono text-xs uppercase rounded-[3px] transition-colors ${
+                  className={`px-3.5 py-1.5 text-xs rounded-lg transition-colors ${
                     mode === 'registro'
-                      ? 'bg-[#eeeeee] text-[#101010] font-medium'
-                      : 'text-[#8a8380] hover:text-[#eeeeee]'
+                      ? 'bg-[var(--brand-primary)] text-[var(--brand-on-primary)] font-semibold shadow-sm'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium'
                   }`}
                 >
                   Registrar Cuenta
@@ -421,10 +384,10 @@ export default function Auth({ onLoginSuccess }) {
                 <button
                   type="button"
                   onClick={() => { setMode('recuperar'); setErrorMsg(''); setSuccessMsg(''); }}
-                  className={`px-3 py-1.5 font-mono text-xs uppercase rounded-[3px] transition-colors ${
+                  className={`px-3.5 py-1.5 text-xs rounded-lg transition-colors ${
                     mode === 'recuperar'
-                      ? 'bg-[#eeeeee] text-[#101010] font-medium'
-                      : 'text-[#8a8380] hover:text-[#eeeeee]'
+                      ? 'bg-[var(--brand-primary)] text-[var(--brand-on-primary)] font-semibold shadow-sm'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium'
                   }`}
                 >
                   Recuperar Clave

@@ -113,7 +113,7 @@ export default function Sidebar({
         {/* Cabecera Institucional */}
         <div className="h-16 px-4 border-b border-[var(--border-subtle)] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3 overflow-hidden">
-            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-display font-bold text-base shadow-sm shrink-0 overflow-hidden">
+            <div className="w-9 h-9 rounded-xl bg-[var(--brand-primary)] text-[var(--brand-on-primary)] flex items-center justify-center font-display font-bold text-base shadow-sm shrink-0 overflow-hidden">
               <img
                 src="/edunova-logo.png"
                 alt="EDUNOVA"
@@ -198,8 +198,8 @@ export default function Sidebar({
                           {!isCollapsed && item.badge && (
                             <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full shrink-0 ${
                               item.id === 'alertas'
-                                ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
-                                : 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                                ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
+                                : 'bg-[var(--brand-light)] text-[var(--brand-primary)]'
                             }`}>
                               {item.badge}
                             </span>

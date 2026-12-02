@@ -89,7 +89,7 @@ export default function ApprenticeDashboard({ user, onNavigate }) {
           </div>
           <div className="w-full h-2.5 bg-[var(--border-subtle)] rounded-full overflow-hidden">
             <div
-              className="h-full bg-blue-600 rounded-full transition-all duration-500"
+              className="h-full bg-[var(--brand-primary)] rounded-full transition-all duration-500"
               style={{ width: `${Math.min(100, Number(resumenComp.porcentajeGlobal) || 0)}%` }}
             />
           </div>
@@ -271,10 +271,10 @@ function GraduationCapBadge() {
 
 function KpiCard({ title, value, subtitle, icon: Icon, tone, onClick }) {
   const tones = {
-    blue: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
-    emerald: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
-    amber: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
-    indigo: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400',
+    blue: 'bg-[var(--brand-light)] text-[var(--brand-primary)]',
+    emerald: 'bg-[#52745D]/12 text-[#52745D] dark:text-[#82A58A]',
+    amber: 'bg-amber-500/12 text-amber-700 dark:text-amber-400',
+    indigo: 'bg-[var(--bg-surface-2)] text-[var(--text-primary)]',
   };
   return (
     <button

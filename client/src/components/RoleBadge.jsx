@@ -9,9 +9,9 @@ const ROLE_ICON = {
 };
 
 const ROLE_COLORS = {
-  ADMIN: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25',
-  INSTRUCTOR: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/25',
-  APRENDIZ: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25',
+  ADMIN: 'bg-[#B69A69]/15 text-[#9A7F52] dark:text-[#C5A875] border-[#B69A69]/35',
+  INSTRUCTOR: 'bg-[#EAE5DA] dark:bg-[#302E28] text-[#292824] dark:text-[#F0EDE5] border-[#D4CEC2] dark:border-[#4F4B41]',
+  APRENDIZ: 'bg-[#52745D]/12 text-[#52745D] dark:text-[#82A58A] border-[#52745D]/30',
 };
 
 export function RoleAvatar({ rol, size = 'md', className = '' }) {
