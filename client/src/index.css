@@ -4,6 +4,7 @@
 
 @layer base {
   :root {
+    color-scheme: light;
     /* Paleta Oficial Liquid Glass */
     --palette-sky: #7BD5F5;
     --palette-violet: #787FF6;
@@ -43,6 +44,7 @@
 
   :root.dark,
   [data-theme="dark"] {
+    color-scheme: dark;
     --brand-primary: #7BD5F5;
     --brand-hover: #4ADEDE;
     --brand-light: rgba(123, 213, 245, 0.16);
@@ -242,6 +244,17 @@ textarea {
   color: var(--text-primary) !important;
   border-color: var(--border-subtle) !important;
   backdrop-filter: blur(10px);
+}
+
+select option {
+  background-color: #FFFFFF;
+  color: #111B42;
+}
+
+:root.dark select option,
+[data-theme="dark"] select option {
+  background-color: #101836;
+  color: #F0F6FF;
 }
 
 input:focus,
