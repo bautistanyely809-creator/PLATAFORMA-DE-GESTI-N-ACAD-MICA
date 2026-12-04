@@ -38,6 +38,7 @@ export default function AlertasModule({ user }) {
   const [statusForm, setStatusForm] = useState({ nuevo_estado: 'EN_SEGUIMIENTO', comentario: '' });
   const [feedback, setFeedback] = useState(null);
   const [runningEngine, setRunningEngine] = useState(false);
+  const [aprendicesLista, setAprendicesLista] = useState([]);
 
   // Formulario nueva alerta manual
   const [createForm, setCreateForm] = useState({
@@ -45,9 +46,23 @@ export default function AlertasModule({ user }) {
     titulo: '',
     descripcion: '',
     id_curso: '1',
-    id_aprendiz: '1',
+    id_aprendiz: '',
     prioridad: 'MEDIA'
   });
+
+  useEffect(() => {
+    if (user?.rol !== 'APRENDIZ') {
+      api.usuarios.getUsuarios({ rol: 'APRENDIZ' })
+        .then(res => {
+          const lista = Array.isArray(res) ? res.filter(u => u.aprendiz?.id_aprendiz) : [];
+          setAprendicesLista(lista);
+          if (lista.length > 0) {
+            setCreateForm(prev => ({ ...prev, id_aprendiz: prev.id_aprendiz || String(lista[0].aprendiz.id_aprendiz) }));
+          }
+        })
+        .catch(() => {});
+    }
+  }, [user?.rol]);
 
   const cargarAlertas = async () => {
     try {
@@ -89,10 +104,12 @@ export default function AlertasModule({ user }) {
       await api.alertas.crear({
         ...createForm,
         id_curso: Number(createForm.id_curso),
-        id_aprendiz: Number(createForm.id_aprendiz)
+        id_aprendiz: createForm.id_aprendiz ? Number(createForm.id_aprendiz) : null
       });
       setShowCreateModal(false);
-      setFeedback({ type: 'success', message: 'Alerta temprana registrada exitosamente' });
+      setCreateForm(prev => ({ ...prev, titulo: '', descripcion: '' }));
+      setFeedback({ type: 'success', message: 'Alerta temprana registrada y notificada al aprendiz.' });
+      window.dispatchEvent(new CustomEvent('edunova:notifications_updated'));
       cargarAlertas();
     } catch (err) {
       setFeedback({ type: 'error', message: err.message || 'Error al crear alerta' });
@@ -456,6 +473,23 @@ export default function AlertasModule({ user }) {
             </div>
 
             <form onSubmit={handleCrearAlerta} className="space-y-3 text-xs font-sans">
+              <div>
+                <label className="block text-[#8c8682] font-mono text-[10px] uppercase mb-1">Aprendiz Destinatario *</label>
+                <select
+                  required
+                  value={createForm.id_aprendiz}
+                  onChange={e => setCreateForm({ ...createForm, id_aprendiz: e.target.value })}
+                  className="w-full bg-[#101010] border border-[#3d3a39] rounded-[4px] p-2 text-[#eeeeee] outline-none"
+                >
+                  <option value="">Seleccione un aprendiz...</option>
+                  {aprendicesLista.map(u => (
+                    <option key={u.aprendiz.id_aprendiz} value={u.aprendiz.id_aprendiz}>
+                      {u.nombre} {u.apellido} — Doc: {u.aprendiz.documento} ({u.correo})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <div>
                 <label className="block text-[#8c8682] font-mono text-[10px] uppercase mb-1">Título de la Alerta</label>
                 <input
