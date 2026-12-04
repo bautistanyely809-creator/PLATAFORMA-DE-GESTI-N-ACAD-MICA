@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { api } from '../../services/api';
+import { api, resolveFileUrl } from '../../services/api';
 import { useToast } from '../ui/ToastContext';
 import { 
   CalendarCheck, 
@@ -331,7 +331,7 @@ export default function AsistenciaModule({ user }) {
                           <span className="text-[10px] text-[#a0ca92]">✓ Radicada ({p.justificacion.estado})</span>
                           {p.justificacion.soporte_url && (
                             <a
-                              href={p.justificacion.soporte_url}
+                              href={resolveFileUrl(p.justificacion.soporte_url)}
                               target="_blank"
                               rel="noreferrer"
                               className="text-[10px] text-[var(--brand-primary)] underline"

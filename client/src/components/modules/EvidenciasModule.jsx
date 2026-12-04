@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { api } from '../../services/api';
+import { api, resolveFileUrl } from '../../services/api';
 import { useToast } from '../ui/ToastContext';
 import { 
   Plus, 
@@ -467,7 +467,7 @@ export default function EvidenciasModule({ user }) {
                                     <Eye size={11} /> Ver Archivo
                                   </button>
                                   <a
-                                    href={ent.archivo_url}
+                                    href={resolveFileUrl(ent.archivo_url)}
                                     download={ent.archivo_nombre || true}
                                     target="_blank"
                                     rel="noreferrer"
@@ -804,7 +804,7 @@ export default function EvidenciasModule({ user }) {
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <a
-                  href={previewEntrega.archivo_url}
+                  href={resolveFileUrl(previewEntrega.archivo_url)}
                   target="_blank"
                   rel="noreferrer"
                   className="edu-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5"
@@ -812,7 +812,7 @@ export default function EvidenciasModule({ user }) {
                   <Eye size={13} /> Abrir en pestaña
                 </a>
                 <a
-                  href={previewEntrega.archivo_url}
+                  href={resolveFileUrl(previewEntrega.archivo_url)}
                   download={previewEntrega.archivo_nombre || true}
                   className="edu-btn-primary px-3 py-1.5 text-xs flex items-center gap-1.5"
                 >
@@ -831,13 +831,13 @@ export default function EvidenciasModule({ user }) {
             <div className="flex-1 overflow-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] min-h-[320px] flex items-center justify-center p-3">
               {/\.(png|jpg|jpeg|webp|gif)$/i.test(previewEntrega.archivo_url || previewEntrega.archivo_nombre || '') ? (
                 <img
-                  src={previewEntrega.archivo_url}
+                  src={resolveFileUrl(previewEntrega.archivo_url)}
                   alt={previewEntrega.archivo_nombre}
                   className="max-h-[65vh] max-w-full object-contain rounded"
                 />
               ) : /\.pdf$/i.test(previewEntrega.archivo_url || previewEntrega.archivo_nombre || '') ? (
                 <iframe
-                  src={previewEntrega.archivo_url}
+                  src={resolveFileUrl(previewEntrega.archivo_url)}
                   title={previewEntrega.archivo_nombre}
                   className="w-full h-[65vh] rounded border-0 bg-white"
                 />
