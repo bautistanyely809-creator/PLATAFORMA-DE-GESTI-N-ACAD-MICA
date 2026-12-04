@@ -3,7 +3,7 @@
  * Conectado directamente a los endpoints de Node.js + Express + Prisma + MySQL 8
  */
 
-const API_BASE = '/api';
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 // Helper para peticiones fetch con manejo de JSON y errores
 async function request(endpoint, options = {}) {
