@@ -32,6 +32,7 @@ export default function EvidenciasModule({ user }) {
   const [entregarModalOpen, setEntregarModalOpen] = useState(false);
   const [editingEntregaId, setEditingEntregaId] = useState(null);
   const [calificarModalOpen, setCalificarModalOpen] = useState(false);
+  const [previewEntrega, setPreviewEntrega] = useState(null);
 
   // Estados seleccionados
   const [selectedEvidencia, setSelectedEvidencia] = useState(null);
@@ -397,14 +398,24 @@ export default function EvidenciasModule({ user }) {
                               <span className="text-[#ee6018] font-bold">v{ent.version}</span>
                               <span className="text-[#eeeeee] font-medium">{ent.archivo_nombre}</span>
                               {ent.archivo_url && (
-                                <a
-                                  href={ent.archivo_url}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="inline-flex items-center gap-1 text-[10px] text-[var(--brand-primary)] hover:underline"
-                                >
-                                  <Download size={11} /> Ver / Descargar
-                                </a>
+                                <div className="inline-flex items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => setPreviewEntrega(ent)}
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[var(--brand-light)] text-[var(--brand-primary)] hover:opacity-80 text-[10px] font-medium"
+                                  >
+                                    <Eye size={11} /> Ver Archivo
+                                  </button>
+                                  <a
+                                    href={ent.archivo_url}
+                                    download={ent.archivo_nombre || true}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex items-center gap-1 text-[10px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline"
+                                  >
+                                    <Download size={11} /> Descargar
+                                  </a>
+                                </div>
                               )}
                               <span className={`px-2 py-0.2 rounded-[2px] text-[9px] ${
                                 ent.estado === 'APROBADA' ? 'text-[#a0ca92] bg-[#a0ca92]/10' :
@@ -714,6 +725,83 @@ export default function EvidenciasModule({ user }) {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Vista Previa de Archivo Entregado */}
+      {previewEntrega && (
+        <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="edu-card max-w-4xl w-full p-5 space-y-4 max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
+              <div className="min-w-0">
+                <h4 className="text-sm font-semibold text-[var(--text-primary)] truncate">
+                  {previewEntrega.archivo_nombre || 'Archivo de Evidencia'}
+                </h4>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Versión v{previewEntrega.version} · Subido el {new Date(previewEntrega.fecha_entrega).toLocaleString()}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <a
+                  href={previewEntrega.archivo_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="edu-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5"
+                >
+                  <Eye size={13} /> Abrir en pestaña
+                </a>
+                <a
+                  href={previewEntrega.archivo_url}
+                  download={previewEntrega.archivo_nombre || true}
+                  className="edu-btn-primary px-3 py-1.5 text-xs flex items-center gap-1.5"
+                >
+                  <Download size={13} /> Descargar
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setPreviewEntrega(null)}
+                  className="px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                >
+                  Cerrar
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] min-h-[320px] flex items-center justify-center p-3">
+              {/\.(png|jpg|jpeg|webp|gif)$/i.test(previewEntrega.archivo_url || previewEntrega.archivo_nombre || '') ? (
+                <img
+                  src={previewEntrega.archivo_url}
+                  alt={previewEntrega.archivo_nombre}
+                  className="max-h-[65vh] max-w-full object-contain rounded"
+                />
+              ) : /\.pdf$/i.test(previewEntrega.archivo_url || previewEntrega.archivo_nombre || '') ? (
+                <iframe
+                  src={previewEntrega.archivo_url}
+                  title={previewEntrega.archivo_nombre}
+                  className="w-full h-[65vh] rounded border-0 bg-white"
+                />
+              ) : (
+                <div className="text-center space-y-3 p-6">
+                  <FileText size={36} className="mx-auto text-[var(--brand-primary)]" />
+                  <p className="text-sm font-medium text-[var(--text-primary)]">
+                    {previewEntrega.archivo_nombre}
+                  </p>
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    Este formato ({(previewEntrega.archivo_nombre || '').split('.').pop()?.toUpperCase() || 'ARCHIVO'}) se visualiza descargándolo o abriéndolo en su aplicación correspondiente.
+                  </p>
+                  <a
+                    href={previewEntrega.archivo_url}
+                    download={previewEntrega.archivo_nombre || true}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="edu-btn-primary px-4 py-2 text-xs inline-flex items-center gap-2"
+                  >
+                    <Download size={14} /> Descargar / Abrir Archivo
+                  </a>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}
