@@ -39,7 +39,7 @@ exports.getUsuarios = async (req, res) => {
             inscripciones: {
               select: {
                 id_curso: true,
-                curso: { select: { codigo: true, nombre: true } }
+                curso: { select: { id_curso: true, nombre: true } }
               }
             }
           }
@@ -52,7 +52,7 @@ exports.getUsuarios = async (req, res) => {
             cursos: {
               select: {
                 id_curso: true,
-                curso: { select: { codigo: true, nombre: true } }
+                curso: { select: { id_curso: true, nombre: true } }
               }
             }
           }
