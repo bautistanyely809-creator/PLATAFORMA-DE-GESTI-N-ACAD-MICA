@@ -10,9 +10,9 @@ services:
     runtime: node
     plan: free
     branch: DEV
-    rootDir: .
-    buildCommand: cd client && npm install && npm run build && cd ../server && npm install && npx prisma generate
-    startCommand: cd server && npx prisma db push --accept-data-loss && node src/database/seed.js && npm start
+    rootDir: server
+    buildCommand: npm install && npx prisma generate
+    startCommand: npx prisma db push --accept-data-loss && node src/database/seed.js && npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
@@ -25,3 +25,18 @@ services:
         fromDatabase:
           name: edunova-db
           property: connectionString
+
+  - type: web
+    name: edunova-web
+    runtime: static
+    branch: DEV
+    rootDir: client
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://edunova-api-oqir.onrender.com/api
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
