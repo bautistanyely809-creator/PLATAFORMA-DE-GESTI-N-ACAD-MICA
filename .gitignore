@@ -40,3 +40,6 @@ Thumbs.db
 /server/prisma/*.db
 /server/prisma/*.db-journal
 
+
+# Archivos subidos en tiempo de ejecución
+server/uploads/

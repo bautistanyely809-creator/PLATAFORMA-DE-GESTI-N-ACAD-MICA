@@ -4706,3 +4706,31 @@ Este glosario define los términos pedagógicos del Servicio Nacional de Aprendi
 - **Filtro de Evidencias por Estado (`M2`):** `GET /api/evidencias/curso/:id_curso?estado=...` (`evidencias.controller.js`) filtra tanto evidencias padre como entregas internas según el estado seleccionado (`ENTREGADA`, `APROBADA`, `REQUIERE_CORRECCION`).
 - **Gestión de Usuarios (`HU-06`):** `usuarios.controller.js` alineado con `schema.prisma` para creación (`APRENDIZ`, `INSTRUCTOR`, `ADMIN`) y consulta (`GET /api/usuarios`) sin referencias a columnas inexistentes (`documento` en `Instructor`, `codigo` en `Curso`).
 - **Gestión Curricular y Fichas (`HU-08` a `HU-11`):** `academico.controller.js` alineado con los modelos `Programa`, `Curso` y `CursoInstructor` de Prisma, incorporando validación estricta de rango de años (`1900`–`2100`) en Frontend (`AcademicoModule.jsx`) y Backend (`crearFicha`).
+
+
+---
+
+## Actualización Liquid Glass, Carga Documental y Despliegue en Render PostgreSQL (2026-12-04)
+
+**Rama Git:** `DEV`  
+**Arquitectura de Producción:** Render Blueprint (`render.yaml`) con PostgreSQL 16 + Node/Express + Vite Static Site
+
+### 1. Identidad Visual Liquid Glass (Modo Claro y Modo Oscuro)
+- **Paleta Liquid Glass (`client/src/index.css`):** `#7BD5F5` (Sky), `#787FF6` (Violeta), `#4ADEDE` (Aqua), `#1CA7EC` (Azure) y `#1F2F98` (Cobalto), con superficies translúcidas (`backdrop-filter: blur(20px) saturate(180%)`), fondos atmosféricos radiales y adaptación completa de `<select option>` mediante `color-scheme` para tema claro y oscuro.
+
+### 2. Mejoras Funcionales en Módulos Académicos
+- **M2. Gestión de Evidencias (`EvidenciasModule.jsx`, `evidencias.controller.js`, `vite.config.js`):**
+  - Pestañas exclusivas con contador en tiempo real: `Publicadas / Pendientes`, `No Aprobadas`, `Aprobadas` y `Requiere Corrección` (al evaluarse una entrega, se traslada automáticamente de `Publicadas / Pendientes` a su pestaña correspondiente).
+  - Carga real de archivos (`PDF`, `DOCX`, `ZIP`, imágenes hasta 10 MB) o enlaces externos, edición/reemplazo de entregas abiertas o en corrección (`PUT /api/evidencias/entregas/:id_entrega`), y modal de vista previa/descarga directa (`/uploads/evidencias/...`).
+- **M4. Control de Asistencia (`AsistenciaModule.jsx`, `asistencia.controller.js`):**
+  - Radicación de excusas con carga directa de documento soporte (`PDF`, `DOC`, `DOCX`, imágenes) guardado en `server/uploads/justificaciones/` y enlace de visualización en planilla.
+- **M5 / Perfil 360° (`ReportesModule.jsx`, `Perfil360Module.jsx`, `reportes.controller.js`):**
+  - Modelo `ReporteInstructor` para emisión de informes individuales manuales o asistidos por EDUNOVA AI, visibles en tiempo real en la pestaña *"Mis Reportes e Informes del Instructor"* con exportación a PDF/Excel.
+- **Alertas Tempranas (`AlertasModule.jsx`, `alertas.controller.js`):**
+  - Selector obligatorio de **Aprendiz Destinatario** al generar alertas manuales y notificación automática en tiempo real.
+- **Gestión Curricular (`academico.controller.js`):**
+  - Corrección de consultas `findFirst` en asignación docente (`HU-10`) y matrícula formal (`HU-11`), y soporte de `SoftDeletes` (`eliminado_en`) en los módulos principales.
+
+### 3. Despliegue en Nube (Render + PostgreSQL)
+- **Migración a PostgreSQL (`server/prisma/schema.prisma`):** Proveedor actualizado a `postgresql`, búsquedas `insensitive` y `seed.js` idempotente en arranque.
+- **Blueprint `render.yaml`:** Orquestación automática de `edunova-db` (PostgreSQL Free), `edunova-api` (`https://edunova-api-ogjr.onrender.com`) y `edunova-web` (`https://edunova-web-2c9o.onrender.com`).
