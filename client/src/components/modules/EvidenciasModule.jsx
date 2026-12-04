@@ -23,7 +23,7 @@ export default function EvidenciasModule({ user }) {
   const { addToast } = useToast();
   const [loading, setLoading] = useState(true);
   const [evidencias, setEvidencias] = useState([]);
-  const [filtroEstado, setFiltroEstado] = useState('');
+  const [filtroEstado, setFiltroEstado] = useState('PUBLICADA');
   const [statusMsg, setStatusMsg] = useState('');
 
   // Modales
@@ -82,8 +82,8 @@ export default function EvidenciasModule({ user }) {
   const loadEvidencias = async () => {
     try {
       setLoading(true);
-      const res = await api.evidencias.getPorCurso(1, filtroEstado);
-      setEvidencias(res);
+      const res = await api.evidencias.getPorCurso(1, '');
+      setEvidencias(Array.isArray(res) ? res : []);
     } catch (err) {
       console.error(err);
     } finally {
@@ -93,7 +93,41 @@ export default function EvidenciasModule({ user }) {
 
   useEffect(() => {
     loadEvidencias();
-  }, [filtroEstado]);
+  }, []);
+
+  // Clasificar evidencias en pestañas exclusivas para que al calificarse pasen de Publicadas a su pestaña respectiva
+  const clasificarEvidencias = () => {
+    const publicadas = [];
+    const noAprobadas = [];
+    const aprobadas = [];
+    const correccion = [];
+
+    evidencias.forEach((ev) => {
+      const entregas = ev.entregas || [];
+      const ultima = entregas[0];
+      if (!ultima || ultima.estado === 'ENTREGADA' || ultima.estado === 'EN_REVISION' || ultima.estado === 'PUBLICADA') {
+        publicadas.push(ev);
+      } else if (ultima.estado === 'NO_APROBADA') {
+        noAprobadas.push(ev);
+      } else if (ultima.estado === 'APROBADA') {
+        aprobadas.push(ev);
+      } else if (ultima.estado === 'REQUIERE_CORRECCION') {
+        correccion.push(ev);
+      } else {
+        publicadas.push(ev);
+      }
+    });
+
+    return {
+      PUBLICADA: publicadas,
+      NO_APROBADA: noAprobadas,
+      APROBADA: aprobadas,
+      REQUIERE_CORRECCION: correccion
+    };
+  };
+
+  const gruposEvidencias = clasificarEvidencias();
+  const evidenciasFiltradas = gruposEvidencias[filtroEstado] || [];
 
   const handleCrear = async (e) => {
     e.preventDefault();
@@ -267,26 +301,40 @@ export default function EvidenciasModule({ user }) {
         </div>
       )}
 
-      {/* Barra de Filtros */}
-      <div className="bg-[#1d1a18] p-4 rounded-[10px] border border-[#3d3a39] flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
-        <div className="flex items-center gap-2 text-[#8c8682]">
-          <Filter size={14} />
-          <span>Filtrar por Estado:</span>
-          {['', 'PUBLICADA', 'ENTREGADA', 'APROBADA', 'REQUIERE_CORRECCION'].map(st => (
-            <button
-              key={st}
-              onClick={() => setFiltroEstado(st)}
-              className={`px-2.5 py-1 rounded-[3px] border transition-colors ${
-                filtroEstado === st 
-                  ? 'bg-[#101010] text-[#ee6018] border-[#ee6018]' 
-                  : 'bg-transparent text-[#8c8682] border-[#3d3a39] hover:text-[#eeeeee]'
-              }`}
-            >
-              {st === '' ? 'TODAS' : st}
-            </button>
-          ))}
+      {/* Barra de Pestañas por Estado */}
+      <div className="edu-card p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <Filter size={14} className="text-[var(--text-secondary)] mr-1" />
+          {[
+            { id: 'PUBLICADA', label: 'Publicadas / Pendientes', count: gruposEvidencias.PUBLICADA.length },
+            { id: 'NO_APROBADA', label: 'No Aprobadas', count: gruposEvidencias.NO_APROBADA.length },
+            { id: 'APROBADA', label: 'Aprobadas', count: gruposEvidencias.APROBADA.length },
+            { id: 'REQUIERE_CORRECCION', label: 'Requiere Corrección', count: gruposEvidencias.REQUIERE_CORRECCION.length }
+          ].map(tab => {
+            const active = filtroEstado === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setFiltroEstado(tab.id)}
+                className={`px-3 py-1.5 rounded-lg border font-medium flex items-center gap-2 transition-all ${
+                  active
+                    ? 'bg-[var(--brand-light)] text-[var(--brand-primary)] border-[var(--brand-primary)] shadow-sm'
+                    : 'bg-[var(--bg-surface-2)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                  active ? 'bg-[var(--brand-primary)] text-white' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                }`}>
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
-        <span className="text-[#8c8682]">{evidencias.length} evidencias encontradas</span>
+        <span className="text-[var(--text-secondary)] font-medium">
+          {evidenciasFiltradas.length} {evidenciasFiltradas.length === 1 ? 'evidencia' : 'evidencias'} en esta pestaña
+        </span>
       </div>
 
       {/* Lista de Evidencias */}
@@ -295,9 +343,21 @@ export default function EvidenciasModule({ user }) {
           <RefreshCw size={18} className="animate-spin mx-auto mb-2 text-[#ee6018]" />
           CARGANDO EVIDENCIAS Y ENTREGAS VERSIONADAS...
         </div>
+      ) : evidenciasFiltradas.length === 0 ? (
+        <div className="edu-card p-10 text-center space-y-2">
+          <FileText size={28} className="mx-auto text-[var(--text-secondary)] opacity-60" />
+          <p className="text-sm font-semibold text-[var(--text-primary)]">
+            No hay evidencias en esta pestaña
+          </p>
+          <p className="text-xs text-[var(--text-secondary)]">
+            {filtroEstado === 'PUBLICADA'
+              ? 'Todas las evidencias publicadas ya fueron evaluadas y movidas a sus pestañas respectivas.'
+              : 'Cuando una entrega sea evaluada con este estado, aparecerá automáticamente aquí.'}
+          </p>
+        </div>
       ) : (
         <div className="grid grid-cols-1 gap-4">
-          {evidencias.map((ev) => {
+          {evidenciasFiltradas.map((ev) => {
             const rap = ev.rap;
             const tieneEntregas = ev.entregas && ev.entregas.length > 0;
             const ultimaEntrega = tieneEntregas ? ev.entregas[0] : null;

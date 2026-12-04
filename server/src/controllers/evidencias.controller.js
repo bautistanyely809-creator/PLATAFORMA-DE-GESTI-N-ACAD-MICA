@@ -23,8 +23,11 @@ exports.getEvidenciasPorCurso = async (req, res) => {
     const { id_curso } = req.params;
     const { estado } = req.query;
 
+    const estadosEntrega = ['ENTREGADA', 'EN_REVISION', 'APROBADA', 'REQUIERE_CORRECCION', 'NO_APROBADA'];
+    const filtrarPorEntrega = estado && estadosEntrega.includes(estado);
+
     const where = { id_curso: Number(id_curso), eliminado_en: null };
-    if (estado) where.estado = estado;
+    if (estado && !filtrarPorEntrega) where.estado = estado;
 
     const evidencias = await prisma.evidencia.findMany({
       where,
@@ -44,6 +47,10 @@ exports.getEvidenciasPorCurso = async (req, res) => {
       },
       orderBy: { fecha_creacion: 'desc' }
     });
+
+    if (filtrarPorEntrega) {
+      return res.json(evidencias.filter(ev => ev.entregas && ev.entregas.length > 0));
+    }
 
     res.json(evidencias);
   } catch (error) {
