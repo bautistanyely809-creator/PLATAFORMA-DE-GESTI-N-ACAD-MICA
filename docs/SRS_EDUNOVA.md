@@ -4685,3 +4685,24 @@ Este glosario define los términos pedagógicos del Servicio Nacional de Aprendi
 - **Suite E2E (`sprint3/test_sprint3_e2e.js`):** 8/8 pruebas aprobadas (0 fallidas).
 - **Suite Funcional (`scripts/test_full_functionality_flows.js`):** 23/23 pruebas aprobadas (0 fallidas).
 - **Suite CSE (`scripts/test_cse_security_consistency.js`):** 11/11 pruebas aprobadas (0 fallidas).
+
+
+---
+
+## Actualización de Identidad Visual y Estabilización Backend — Sprint 3 (2026-12-03)
+
+**Rama Git:** `DEV`  
+**Propuesta Visual:** EDUNOVA — Digital Learning Experience
+
+### 1. Sistema de Diseño y Experiencia de Usuario (RNF / Usabilidad y Accesibilidad)
+- **Paleta de Marca Dual (Modo Claro y Modo Oscuro):** Implementada mediante tokens CSS en `client/src/index.css`, `client/tailwind.config.js` y `client/src/context/ThemeContext.jsx`:
+  - Colores principales: Azul Índigo (`#4056A1` / `#8F9FE8`), Violeta (`#8B7BD8` / `#A99AEF`), Lavanda (`#B9A8F5` / `#EAE4FC`), Turquesa (`#35A7A0` / `#62C4BB`) y Ámbar (`#F0A85B`).
+  - Modo Claro (`#F5F6FA`, `#FFFFFF`, `#E1E5EF`, `#20263A`) y Modo Oscuro (`#171923`, `#1D2130`, `#222532`, `#393F52`, `#F1F2F8`).
+  - Estados semánticos accesibles con iconografía (`StatusBadge` en `SharedUI.jsx`): Éxito (`#299D69`), Información (`#4D91D9`), Advertencia (`#D99A3D`), Error (`#D95B63`), Riesgo (`#E88936`) y Recuperación (`#9B83D5`).
+  - Soporte de foco visible (`:focus-visible`), `prefers-reduced-motion` y notificaciones Toast no bloqueantes (`ToastContext.jsx`).
+- **Dashboards Personalizados por Rol:** Vistas dedicadas para Aprendiz (`ApprenticeDashboard.jsx`), Instructor (`InstructorDashboard.jsx`) y Administrador (`AdminDashboard.jsx`) conectadas en tiempo real a la API REST.
+
+### 2. Correcciones de Reglas de Negocio e Integridad Prisma/MySQL 8 (RF / HU)
+- **Filtro de Evidencias por Estado (`M2`):** `GET /api/evidencias/curso/:id_curso?estado=...` (`evidencias.controller.js`) filtra tanto evidencias padre como entregas internas según el estado seleccionado (`ENTREGADA`, `APROBADA`, `REQUIERE_CORRECCION`).
+- **Gestión de Usuarios (`HU-06`):** `usuarios.controller.js` alineado con `schema.prisma` para creación (`APRENDIZ`, `INSTRUCTOR`, `ADMIN`) y consulta (`GET /api/usuarios`) sin referencias a columnas inexistentes (`documento` en `Instructor`, `codigo` en `Curso`).
+- **Gestión Curricular y Fichas (`HU-08` a `HU-11`):** `academico.controller.js` alineado con los modelos `Programa`, `Curso` y `CursoInstructor` de Prisma, incorporando validación estricta de rango de años (`1900`–`2100`) en Frontend (`AcademicoModule.jsx`) y Backend (`crearFicha`).

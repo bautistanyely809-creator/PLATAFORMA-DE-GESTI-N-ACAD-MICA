@@ -49,7 +49,7 @@
       "flow": "Evidencias",
       "description": "Consulta de evidencias académicas programadas para la ficha 3413988",
       "status": "PASS",
-      "details": "3 evidencias activas",
+      "details": "7 evidencias activas",
       "errorInfo": null
     },
     {
@@ -81,7 +81,7 @@
       "flow": "Notificaciones",
       "description": "Bandeja de notificaciones y alertas personales del aprendiz",
       "status": "PASS",
-      "details": "7 notificaciones (No leídas: 7)",
+      "details": "38 notificaciones (No leídas: 38)",
       "errorInfo": null
     },
     {
@@ -89,7 +89,7 @@
       "flow": "Calendario",
       "description": "Consulta de eventos y sesiones formativas del calendario",
       "status": "PASS",
-      "details": "6 eventos recuperados",
+      "details": "10 eventos recuperados",
       "errorInfo": null
     },
     {
@@ -97,7 +97,7 @@
       "flow": "Calendario",
       "description": "Programación de evento/evaluación por el Instructor",
       "status": "PASS",
-      "details": "Evento creado ID: 7",
+      "details": "Evento creado ID: 11",
       "errorInfo": null
     },
     {
@@ -161,7 +161,7 @@
       "flow": "Ambientes",
       "description": "Control de concurrencia y detección de solapamiento de reservas de ambientes",
       "status": "PASS",
-      "details": "Respuesta HTTP 409 (201 creada / 409 conflicto controlado)",
+      "details": "Respuesta HTTP 201 (201 creada / 409 conflicto controlado)",
       "errorInfo": null
     },
     {
@@ -169,7 +169,7 @@
       "flow": "Solicitudes",
       "description": "Radicación formal de trámite con generación de número de radicado consecutivo único",
       "status": "PASS",
-      "details": "Radicado: SOL-2026-0005",
+      "details": "Radicado: SOL-2026-0008",
       "errorInfo": null
     },
     {
@@ -185,7 +185,7 @@
       "flow": "Recuperaciones",
       "description": "Consulta de planes de nivelación y mejoramiento por ficha",
       "status": "PASS",
-      "details": "1 planes activos (0 casos críticos)",
+      "details": "4 planes activos (0 casos críticos)",
       "errorInfo": null
     }
   ]
