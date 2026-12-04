@@ -198,10 +198,8 @@ exports.asignarInstructorAFicha = async (req, res) => {
 
     const asignacionPrevia = await prisma.cursoInstructor.findFirst({
       where: {
-        uk_curso_instructor: {
-          id_curso: Number(id_curso),
-          id_instructor: Number(id_instructor)
-        }
+        id_curso: Number(id_curso),
+        id_instructor: Number(id_instructor)
       }
     });
 
@@ -212,7 +210,8 @@ exports.asignarInstructorAFicha = async (req, res) => {
     const asignacion = await prisma.cursoInstructor.create({
       data: {
         id_curso: Number(id_curso),
-        id_instructor: Number(id_instructor)
+        id_instructor: Number(id_instructor),
+        rol_docente: rol_docente || 'TITULAR'
       },
       include: {
         curso: true,
@@ -262,10 +261,8 @@ exports.matricularAprendizEnFicha = async (req, res) => {
 
     const matriculaExistente = await prisma.inscripcion.findFirst({
       where: {
-        uk_aprendiz_curso: {
-          id_aprendiz: Number(id_aprendiz),
-          id_curso: Number(id_curso)
-        }
+        id_aprendiz: Number(id_aprendiz),
+        id_curso: Number(id_curso)
       }
     });
 
