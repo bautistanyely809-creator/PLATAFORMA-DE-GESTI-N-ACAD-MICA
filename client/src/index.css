@@ -4,94 +4,72 @@
 
 @layer base {
   :root {
-    /* Marca */
-    --brand-primary: #4056A1;
-    --brand-hover: #344889;
-    --brand-deep: #303F78;
-    --brand-light: #E9ECF8;
+    /* Paleta Oficial Liquid Glass */
+    --palette-sky: #7BD5F5;
+    --palette-violet: #787FF6;
+    --palette-aqua: #4ADEDE;
+    --palette-azure: #1CA7EC;
+    --palette-cobalt: #1F2F98;
+
+    --brand-primary: #1CA7EC;
+    --brand-hover: #1F2F98;
+    --brand-light: rgba(28, 167, 236, 0.14);
     --brand-on-primary: #FFFFFF;
 
-    --accent-violet: #7968C9;
-    --accent-lavender: #EAE4FC;
-    --accent-turquoise: #268F88;
-    --accent-turquoise-bg: #DDF3F0;
-    --accent-amber: #D99A3D;
-    --accent-amber-bg: #FFF2DC;
-
-    /* Superficies Modo Claro */
-    --bg-canvas: #F5F6FA;
-    --bg-nav: #FFFFFF;
-    --bg-surface: #FFFFFF;
-    --bg-surface-2: #EEF0F7;
-    --bg-elevated: #FFFFFF;
-    --bg-hover: #E9ECF8;
+    /* Superficies Liquid Glass Modo Claro */
+    --bg-canvas: #EEF5FC;
+    --bg-nav: rgba(255, 255, 255, 0.76);
+    --bg-surface: rgba(255, 255, 255, 0.68);
+    --bg-surface-2: rgba(235, 245, 255, 0.56);
+    --bg-elevated: rgba(255, 255, 255, 0.85);
+    --bg-hover: rgba(123, 213, 245, 0.2);
 
     /* Textos y Bordes */
-    --text-primary: #20263A;
-    --text-secondary: #667085;
-    --text-muted: #98A2B3;
-    --border-subtle: #E1E5EF;
-    --border-strong: #EBEDF3;
+    --text-primary: #111B42;
+    --text-secondary: #475569;
+    --text-muted: #7C8CA3;
+    --border-subtle: rgba(255, 255, 255, 0.82);
+    --border-strong: rgba(28, 167, 236, 0.35);
 
     /* Semánticos */
-    --semantic-success: #299D69;
-    --semantic-success-bg: #E1F3E9;
-    --semantic-info: #4D91D9;
-    --semantic-info-bg: #E5EFFB;
-    --semantic-warning: #D99A3D;
-    --semantic-warning-bg: #FFF2DC;
-    --semantic-danger: #D95B63;
-    --semantic-danger-bg: #FCE8E9;
-    --semantic-risk: #E88936;
-    --semantic-recovery: #9B83D5;
+    --semantic-success: #0D9488;
+    --semantic-info: #1CA7EC;
+    --semantic-warning: #D97706;
+    --semantic-danger: #E11D48;
 
-    --shadow-card: 0 1px 3px rgba(32, 38, 58, 0.05), 0 1px 2px rgba(32, 38, 58, 0.03);
+    --glass-blur: blur(20px) saturate(180%);
+    --shadow-card: 0 8px 32px rgba(31, 47, 152, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
   }
 
   :root.dark,
   [data-theme="dark"] {
-    /* Marca */
-    --brand-primary: #8F9FE8;
-    --brand-hover: #A6B3F0;
-    --brand-deep: #303F78;
-    --brand-light: #303957;
-    --brand-on-primary: #171923;
+    --brand-primary: #7BD5F5;
+    --brand-hover: #4ADEDE;
+    --brand-light: rgba(123, 213, 245, 0.16);
+    --brand-on-primary: #091026;
 
-    --accent-violet: #A99AEF;
-    --accent-lavender: #B9A8F5;
-    --accent-turquoise: #62C4BB;
-    --accent-turquoise-bg: #263F40;
-    --accent-amber: #F0A85B;
-    --accent-amber-bg: #493B2D;
-
-    /* Superficies Modo Oscuro */
-    --bg-canvas: #171923;
-    --bg-nav: #1D2130;
-    --bg-surface: #222532;
-    --bg-surface-2: #2B3041;
-    --bg-elevated: #32384A;
-    --bg-hover: #303957;
+    /* Superficies Liquid Glass Modo Oscuro */
+    --bg-canvas: #090F24;
+    --bg-nav: rgba(15, 22, 50, 0.72);
+    --bg-surface: rgba(20, 30, 66, 0.62);
+    --bg-surface-2: rgba(31, 47, 152, 0.28);
+    --bg-elevated: rgba(26, 38, 82, 0.82);
+    --bg-hover: rgba(120, 127, 246, 0.22);
 
     /* Textos y Bordes */
-    --text-primary: #F1F2F8;
-    --text-secondary: #A7ADBF;
-    --text-muted: #777F93;
-    --border-subtle: #393F52;
-    --border-strong: #303648;
+    --text-primary: #F0F6FF;
+    --text-secondary: #9DB2CE;
+    --text-muted: #6B7FA0;
+    --border-subtle: rgba(123, 213, 245, 0.18);
+    --border-strong: rgba(74, 222, 222, 0.38);
 
     /* Semánticos */
-    --semantic-success: #299D69;
-    --semantic-success-bg: #203B30;
-    --semantic-info: #4D91D9;
-    --semantic-info-bg: #263950;
-    --semantic-warning: #D99A3D;
-    --semantic-warning-bg: #493B2D;
-    --semantic-danger: #D95B63;
-    --semantic-danger-bg: #482B33;
-    --semantic-risk: #E88936;
-    --semantic-recovery: #9B83D5;
+    --semantic-success: #4ADEDE;
+    --semantic-info: #7BD5F5;
+    --semantic-warning: #FBBF24;
+    --semantic-danger: #FB7185;
 
-    --shadow-card: 0 4px 16px -2px rgba(10, 12, 20, 0.35);
+    --shadow-card: 0 12px 36px rgba(4, 8, 24, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   }
 
   html {
@@ -103,9 +81,24 @@
 
   body {
     background-color: var(--bg-canvas);
+    background-image:
+      radial-gradient(at 10% 15%, rgba(123, 213, 245, 0.38) 0px, transparent 50%),
+      radial-gradient(at 88% 12%, rgba(120, 127, 246, 0.26) 0px, transparent 48%),
+      radial-gradient(at 78% 85%, rgba(74, 222, 222, 0.26) 0px, transparent 50%),
+      radial-gradient(at 15% 88%, rgba(28, 167, 236, 0.20) 0px, transparent 48%);
+    background-attachment: fixed;
     color: var(--text-primary);
     min-height: 100vh;
-    transition: background-color 0.18s ease, color 0.18s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  :root.dark body,
+  [data-theme="dark"] body {
+    background-image:
+      radial-gradient(at 12% 14%, rgba(31, 47, 152, 0.55) 0px, transparent 52%),
+      radial-gradient(at 88% 16%, rgba(120, 127, 246, 0.26) 0px, transparent 48%),
+      radial-gradient(at 80% 86%, rgba(74, 222, 222, 0.18) 0px, transparent 50%),
+      radial-gradient(at 18% 85%, rgba(28, 167, 236, 0.18) 0px, transparent 48%);
   }
 }
 
@@ -117,40 +110,48 @@
 }
 
 /* ============================================================ */
-/* COMPONENTES GLOBALES EDUNOVA — DIGITAL LEARNING EXPERIENCE   */
+/* LIQUID GLASS COMPONENTS                                      */
 /* ============================================================ */
 
 .edu-card {
   background-color: var(--bg-surface);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border-subtle);
-  border-radius: 12px;
+  border-radius: 16px;
   box-shadow: var(--shadow-card);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .edu-card-sub {
   background-color: var(--bg-surface-2);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
   border: 1px solid var(--border-subtle);
-  border-radius: 10px;
+  border-radius: 12px;
 }
 
 .edu-btn-primary {
-  background-color: var(--brand-primary);
-  color: var(--brand-on-primary);
-  border-radius: 8px;
+  background: linear-gradient(135deg, #1CA7EC 0%, #787FF6 100%);
+  color: #FFFFFF;
+  border-radius: 10px;
   font-weight: 600;
-  transition: background-color 0.15s ease, transform 0.1s ease;
+  box-shadow: 0 4px 14px rgba(28, 167, 236, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: opacity 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .edu-btn-primary:hover {
-  background-color: var(--brand-hover);
+  opacity: 0.94;
+  box-shadow: 0 6px 20px rgba(120, 127, 246, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 .edu-btn-secondary {
   background-color: var(--bg-surface-2);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   color: var(--text-primary);
   border: 1px solid var(--border-subtle);
-  border-radius: 8px;
+  border-radius: 10px;
   font-weight: 500;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
@@ -161,18 +162,20 @@
 }
 
 /* ============================================================ */
-/* UNIFICACIÓN DE SUPERFICIES Y ESTADOS EN TODOS LOS MÓDULOS    */
+/* LIQUID GLASS ADAPTACIÓN GLOBAL DE SUPERFICIES LEGACY         */
 /* ============================================================ */
 
 .bg-\[\#101010\],
 .bg-\[\#101010\]\/80,
 .bg-\[\#101010\]\/90 {
-  background-color: var(--bg-canvas) !important;
+  background-color: transparent !important;
 }
 
 .bg-\[\#1d1a18\],
 .bg-\[\#1d1a18\]\/40 {
   background-color: var(--bg-surface) !important;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: var(--shadow-card);
 }
 
@@ -204,19 +207,13 @@
   color: var(--text-secondary) !important;
 }
 
-/* Botones primarios legacy -> Índigo Institucional */
 .bg-\[\#fafafa\] {
-  background-color: var(--brand-primary) !important;
-  color: var(--brand-on-primary) !important;
-  border-color: var(--brand-primary) !important;
+  background: linear-gradient(135deg, #1CA7EC 0%, #787FF6 100%) !important;
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 14px rgba(28, 167, 236, 0.25);
 }
 
-.bg-\[\#fafafa\]:hover,
-.hover\:bg-white:hover.bg-\[\#fafafa\] {
-  background-color: var(--brand-hover) !important;
-}
-
-/* Acentos legacy -> Índigo / Turquesa / Semánticos */
 .text-\[\#ee6018\] {
   color: var(--brand-primary) !important;
 }
@@ -226,29 +223,25 @@
   border-color: var(--brand-primary) !important;
 }
 
-.text-\[\#38bdf8\],
-.text-\[\#3978F6\],
-.text-\[\#60a5fa\] {
-  color: var(--semantic-info) !important;
-}
-
-.bg-\[\#38bdf8\],
-.bg-\[\#3978F6\] {
-  background-color: var(--semantic-info) !important;
-  color: #FFFFFF !important;
-}
-
 .text-\[\#a0ca92\] {
   color: var(--semantic-success) !important;
 }
 
-/* Inputs, selects y textareas */
+/* Glass Backdrop en Nav y Sidebar */
+aside[aria-label="Menú principal"],
+header {
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+}
+
+/* Inputs Liquid Glass */
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 select,
 textarea {
-  background-color: var(--bg-surface) !important;
+  background-color: var(--bg-surface-2) !important;
   color: var(--text-primary) !important;
   border-color: var(--border-subtle) !important;
+  backdrop-filter: blur(10px);
 }
 
 input:focus,
@@ -259,18 +252,21 @@ textarea:focus {
   box-shadow: 0 0 0 3px var(--brand-light);
 }
 
-/* Scrollbar limpio */
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
+
 ::-webkit-scrollbar-track {
-  background: var(--bg-canvas);
+  background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
-  background: var(--border-subtle);
+  background: rgba(120, 127, 246, 0.35);
   border-radius: 9999px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--text-secondary);
+  background: rgba(28, 167, 236, 0.6);
 }

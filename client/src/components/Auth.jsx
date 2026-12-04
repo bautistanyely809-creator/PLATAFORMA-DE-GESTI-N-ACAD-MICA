@@ -272,8 +272,8 @@ export default function Auth({ onLoginSuccess }) {
   return (
     <div className="min-h-screen bg-[#101010] text-[#eeeeee] flex flex-col justify-between font-sans antialiased selection:bg-[#eeeeee] selection:text-[#101010]">
       
-      {/* Encabezado Superior */}
-      <header className="h-16 px-6 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-between">
+      {/* Header */}
+      <header className="h-16 px-6 border-b border-[var(--border-subtle)] bg-[var(--bg-nav)] backdrop-blur-xl flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-[var(--brand-primary)] text-[var(--brand-on-primary)] flex items-center justify-center font-bold overflow-hidden shadow-sm">
             <img

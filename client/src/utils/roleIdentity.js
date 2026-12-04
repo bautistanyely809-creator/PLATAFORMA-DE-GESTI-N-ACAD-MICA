@@ -1,5 +1,5 @@
 /**
- * Identidad Visual Global por Rol en EDUNOVA — Digital Learning Experience
+ * Identidad Visual Global por Rol en EDUNOVA (Liquid Glass)
  */
 
 export const ROLE_IDENTITY = {
@@ -7,21 +7,21 @@ export const ROLE_IDENTITY = {
     emoji: '🛡️',
     label: 'Administrador',
     shortLabel: 'ADMIN',
-    badgeClass: 'bg-[#4056A1]/12 text-[#4056A1] dark:text-[#8F9FE8] border-[#4056A1]/30',
+    badgeClass: 'bg-[#1F2F98]/15 dark:bg-[#787FF6]/20 text-[#1F2F98] dark:text-[#7BD5F5] border-[#1F2F98]/30 dark:border-[#7BD5F5]/30',
     greeting: 'Panel de Dirección'
   },
   INSTRUCTOR: {
     emoji: '👨‍🏫',
     label: 'Instructor',
     shortLabel: 'DOCENTE',
-    badgeClass: 'bg-[#7968C9]/12 text-[#7968C9] dark:text-[#A99AEF] border-[#7968C9]/30',
+    badgeClass: 'bg-[#787FF6]/15 text-[#585FE0] dark:text-[#787FF6] border-[#787FF6]/30',
     greeting: 'Portal Docente'
   },
   APRENDIZ: {
     emoji: '🎓',
     label: 'Aprendiz',
     shortLabel: 'ADSO',
-    badgeClass: 'bg-[#DDF3F0] dark:bg-[#263F40] text-[#268F88] dark:text-[#62C4BB] border-[#268F88]/30',
+    badgeClass: 'bg-[#4ADEDE]/18 text-[#0D9488] dark:text-[#4ADEDE] border-[#4ADEDE]/35',
     greeting: 'Portal del Aprendiz'
   }
 };

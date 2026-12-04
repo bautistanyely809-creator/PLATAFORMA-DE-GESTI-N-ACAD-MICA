@@ -75,7 +75,7 @@ export default function AiModule({ user }) {
       {/* Header Módulo 7 */}
       <div className="edu-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#EAE4FC] dark:bg-[#2B3041] text-[#7968C9] dark:text-[#B9A8F5] text-[11px] font-semibold mb-2">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#787FF6]/15 text-[#585FE0] dark:text-[#7BD5F5] border border-[#787FF6]/25 text-[11px] font-semibold mb-2">
             <Sparkles size={12} />
             <span>EDUNOVA AI · Inteligencia Académica</span>
           </div>
@@ -87,7 +87,7 @@ export default function AiModule({ user }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 text-xs font-medium text-[#299D69] bg-[#E1F3E9] dark:bg-[#203B30] border border-[#299D69]/30 px-3 py-1.5 rounded-lg self-start md:self-auto">
+        <div className="flex items-center gap-2 text-xs font-medium text-[#0D9488] dark:text-[#4ADEDE] bg-[#4ADEDE]/15 border border-[#4ADEDE]/30 px-3 py-1.5 rounded-xl self-start md:self-auto">
           <Database size={13} />
           <span>MYSQL 8 // CONECTADO</span>
         </div>

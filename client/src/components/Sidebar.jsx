@@ -42,42 +42,42 @@ export default function Sidebar({
     {
       group: 'Núcleo Académico',
       items: [
-        { id: 'dashboard', label: 'Panel de Control', icon: LayoutDashboard, accent: 'text-[#4056A1] dark:text-[#8F9FE8]' },
-        { id: 'competencias', label: 'Competencias y RAPs', icon: Award, accent: 'text-[#4056A1] dark:text-[#8F9FE8]' },
-        { id: 'evidencias', label: 'Gestión de Evidencias', icon: ClipboardList, accent: 'text-[#268F88] dark:text-[#62C4BB]' },
-        { id: 'recuperaciones', label: 'Recuperaciones', icon: RotateCcw, accent: 'text-[#9B83D5]' },
-        { id: 'asistencia', label: 'Control de Asistencia', icon: CalendarCheck, accent: 'text-[#4D91D9]' },
+        { id: 'dashboard', label: 'Panel de Control', icon: LayoutDashboard, accent: 'text-[#1CA7EC] dark:text-[#7BD5F5]' },
+        { id: 'competencias', label: 'Competencias y RAPs', icon: Award, accent: 'text-[#1F2F98] dark:text-[#787FF6]' },
+        { id: 'evidencias', label: 'Gestión de Evidencias', icon: ClipboardList, accent: 'text-[#0D9488] dark:text-[#4ADEDE]' },
+        { id: 'recuperaciones', label: 'Recuperaciones', icon: RotateCcw, accent: 'text-[#787FF6]' },
+        { id: 'asistencia', label: 'Control de Asistencia', icon: CalendarCheck, accent: 'text-[#1CA7EC] dark:text-[#7BD5F5]' },
       ]
     },
     ...(user?.rol === 'ADMIN' ? [{
       group: 'Gestión Institucional',
       items: [
-        { id: 'usuarios', label: 'Directorio de Usuarios', icon: Users, accent: 'text-[#4056A1] dark:text-[#8F9FE8]' },
-        { id: 'academico', label: 'Estructura Curricular', icon: Layers, accent: 'text-[#4056A1] dark:text-[#8F9FE8]' }
+        { id: 'usuarios', label: 'Directorio de Usuarios', icon: Users, accent: 'text-[#1F2F98] dark:text-[#7BD5F5]' },
+        { id: 'academico', label: 'Estructura Curricular', icon: Layers, accent: 'text-[#1CA7EC] dark:text-[#4ADEDE]' }
       ]
     }] : []),
     {
       group: 'Analítica y Comunicaciones',
       items: [
-        { id: 'reportes', label: 'Reportes PDF y Excel', icon: BarChart3, accent: 'text-[#7968C9] dark:text-[#A99AEF]' },
-        { id: 'notificaciones', label: 'Notificaciones', icon: Bell, accent: 'text-[#4D91D9]' },
+        { id: 'reportes', label: 'Reportes PDF y Excel', icon: BarChart3, accent: 'text-[#787FF6]' },
+        { id: 'notificaciones', label: 'Notificaciones', icon: Bell, accent: 'text-[#1CA7EC] dark:text-[#7BD5F5]' },
       ]
     },
     {
       group: 'Inteligencia Artificial',
       items: [
-        { id: 'ai', label: 'EDUNOVA AI', icon: Sparkles, badge: 'En vivo', accent: 'text-[#7968C9] dark:text-[#B9A8F5]' },
+        { id: 'ai', label: 'EDUNOVA AI', icon: Sparkles, badge: 'En vivo', accent: 'text-[#787FF6] dark:text-[#7BD5F5]' },
       ]
     },
     {
       group: 'Módulos de Expansión',
       items: [
-        { id: 'calendario', label: 'Calendario Académico', icon: Calendar, accent: 'text-[#D99A3D] dark:text-[#F0A85B]' },
-        { id: 'perfil360', label: 'Perfil Académico 360°', icon: UserCheck, accent: 'text-[#4056A1] dark:text-[#8F9FE8]' },
-        { id: 'alertas', label: 'Alertas Tempranas', icon: AlertTriangle, badge: 'Preventivo', accent: 'text-[#E88936]' },
-        { id: 'aula_virtual', label: 'Aula Virtual LMS', icon: BookOpen, accent: 'text-[#4056A1] dark:text-[#8F9FE8]' },
-        { id: 'ambientes', label: 'Gestión de Ambientes', icon: Building2, accent: 'text-[#268F88] dark:text-[#62C4BB]' },
-        { id: 'solicitudes', label: 'Centro de Solicitudes', icon: FileText, accent: 'text-[#268F88] dark:text-[#62C4BB]' },
+        { id: 'calendario', label: 'Calendario Académico', icon: Calendar, accent: 'text-[#1CA7EC] dark:text-[#4ADEDE]' },
+        { id: 'perfil360', label: 'Perfil Académico 360°', icon: UserCheck, accent: 'text-[#1F2F98] dark:text-[#787FF6]' },
+        { id: 'alertas', label: 'Alertas Tempranas', icon: AlertTriangle, badge: 'Preventivo', accent: 'text-[#D97706] dark:text-[#FBBF24]' },
+        { id: 'aula_virtual', label: 'Aula Virtual LMS', icon: BookOpen, accent: 'text-[#1CA7EC] dark:text-[#7BD5F5]' },
+        { id: 'ambientes', label: 'Gestión de Ambientes', icon: Building2, accent: 'text-[#0D9488] dark:text-[#4ADEDE]' },
+        { id: 'solicitudes', label: 'Centro de Solicitudes', icon: FileText, accent: 'text-[#787FF6]' },
       ]
     }
   ];

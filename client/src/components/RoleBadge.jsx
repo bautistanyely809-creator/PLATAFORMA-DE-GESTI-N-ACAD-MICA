@@ -9,9 +9,9 @@ const ROLE_ICON = {
 };
 
 const ROLE_COLORS = {
-  ADMIN: 'bg-[#E9ECF8] dark:bg-[#303957] text-[#4056A1] dark:text-[#8F9FE8] border-[#4056A1]/25',
-  INSTRUCTOR: 'bg-[#EAE4FC] dark:bg-[#2B3041] text-[#7968C9] dark:text-[#A99AEF] border-[#7968C9]/25',
-  APRENDIZ: 'bg-[#DDF3F0] dark:bg-[#263F40] text-[#268F88] dark:text-[#62C4BB] border-[#268F88]/25',
+  ADMIN: 'bg-[#1F2F98]/12 dark:bg-[#787FF6]/20 text-[#1F2F98] dark:text-[#7BD5F5] border-[#1F2F98]/25 dark:border-[#7BD5F5]/30',
+  INSTRUCTOR: 'bg-[#787FF6]/15 text-[#565DE0] dark:text-[#7BD5F5] border-[#787FF6]/30',
+  APRENDIZ: 'bg-[#4ADEDE]/18 text-[#0D9488] dark:text-[#4ADEDE] border-[#4ADEDE]/35',
 };
 
 export function RoleAvatar({ rol, size = 'md', className = '' }) {
@@ -29,7 +29,7 @@ export function RoleAvatar({ rol, size = 'md', className = '' }) {
   return (
     <span
       title={label}
-      className={`inline-flex items-center justify-center rounded-lg border shrink-0 select-none ${color} ${sizes[size] || sizes.md} ${className}`}
+      className={`inline-flex items-center justify-center rounded-xl border backdrop-blur-md shrink-0 select-none ${color} ${sizes[size] || sizes.md} ${className}`}
     >
       <Icon size={iconSizes[size] || 18} />
     </span>
@@ -44,7 +44,7 @@ export function RoleBadge({ rol, className = '' }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-medium tracking-wide ${color} ${className}`}
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border backdrop-blur-sm text-[11px] font-medium tracking-wide ${color} ${className}`}
     >
       <Icon size={11} />
       <span>{label}</span>

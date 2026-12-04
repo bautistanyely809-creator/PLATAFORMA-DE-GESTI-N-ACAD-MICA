@@ -324,7 +324,7 @@ export default function Dashboard({ currentUser, onLogout }) {
   };
 
   return (
-    <div className="relative min-h-screen bg-[var(--bg-canvas)] font-sans text-[var(--text-primary)] flex flex-col lg:flex-row">
+    <div className="relative min-h-screen bg-transparent font-sans text-[var(--text-primary)] flex flex-col lg:flex-row">
       <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -335,7 +335,7 @@ export default function Dashboard({ currentUser, onLogout }) {
         onOpenPerfil={() => setShowPerfilModal(true)}
       />
 
-      <div className="flex-1 flex flex-col min-w-0 overflow-y-auto h-screen bg-[var(--bg-canvas)]">
+      <div className="flex-1 flex flex-col min-w-0 overflow-y-auto h-screen bg-transparent">
         <Header
           user={user}
           activeTab={activeTab}
