@@ -3,17 +3,10 @@
  * Conectado directamente a los endpoints de Node.js + Express + Prisma + MySQL 8
  */
 
-const rawApiUrl = import.meta.env.VITE_API_URL || '/api';
-const API_BASE = rawApiUrl.startsWith('http') || rawApiUrl.startsWith('/')
-  ? rawApiUrl
-  : '/api';
+const API_BASE = '/api';
 
-export const API_ORIGIN = API_BASE.startsWith('http') ? new URL(API_BASE).origin : '';
-export const resolveFileUrl = (url) => {
-  if (!url) return url;
-  if (url.startsWith('/uploads') && API_ORIGIN) return `${API_ORIGIN}${url}`;
-  return url;
-};
+export const API_ORIGIN = '';
+export const resolveFileUrl = (url) => url;
 
 // Helper para peticiones fetch con manejo de JSON y errores
 async function request(endpoint, options = {}) {
