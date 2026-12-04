@@ -5,7 +5,6 @@ import {
   Menu,
   LogOut,
   ChevronRight,
-  User,
   Home,
   ArrowRight
 } from 'lucide-react';
@@ -75,7 +74,7 @@ export default function Header({ user, activeTab = 'dashboard', onLogout, onTogg
 
   return (
     <>
-      <header className="h-16 px-4 sm:px-6 bg-[var(--bg-surface)] border-b border-[var(--border-color)] flex items-center justify-between gap-4 shrink-0 sticky top-0 z-30">
+      <header className="h-16 px-4 sm:px-6 bg-[var(--bg-navbar)] border-b border-[var(--border-color)] flex items-center justify-between gap-4 shrink-0 sticky top-0 z-30">
         {/* Izquierda: Menú móvil + Breadcrumbs */}
         <div className="flex items-center gap-3 min-w-0">
           <button
@@ -91,14 +90,14 @@ export default function Header({ user, activeTab = 'dashboard', onLogout, onTogg
             <button
               type="button"
               onClick={() => onNavigate('dashboard')}
-              className="text-[var(--text-secondary)] hover:text-[#2563EB] dark:hover:text-[#60A5FA] flex items-center gap-1 transition-colors"
+              className="text-[var(--text-secondary)] hover:text-[var(--color-primary)] flex items-center gap-1 transition-colors"
             >
               <Home size={13} />
               <span>EDUNOVA</span>
             </button>
-            <ChevronRight size={13} className="text-[var(--text-secondary)] shrink-0" />
+            <ChevronRight size={13} className="text-[var(--text-disabled)] shrink-0" />
             <span className="text-[var(--text-secondary)] truncate">{breadcrumb.section}</span>
-            <ChevronRight size={13} className="text-[var(--text-secondary)] shrink-0" />
+            <ChevronRight size={13} className="text-[var(--text-disabled)] shrink-0" />
             <span className="font-semibold text-[var(--text-primary)] truncate">{breadcrumb.title}</span>
           </nav>
         </div>
@@ -117,12 +116,12 @@ export default function Header({ user, activeTab = 'dashboard', onLogout, onTogg
               onFocus={() => setShowSuggestions(true)}
               placeholder="Buscar módulos, evidencias, reportes..."
               aria-label="Buscador global"
-              className="w-full pl-10 pr-4 h-9 rounded-xl bg-[var(--bg-surface-secondary)] border border-[var(--border-color)] text-xs sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[#2563EB] dark:focus:border-[#60A5FA] transition-colors"
+              className="w-full pl-10 pr-4 h-9 rounded-xl bg-[var(--bg-surface-secondary)] border border-[var(--border-secondary)] text-xs sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-disabled)] focus:outline-none focus:border-[var(--color-primary)] transition-colors"
             />
           </div>
 
           {showSuggestions && filteredSuggestions.length > 0 && (
-            <div className="absolute left-0 right-0 mt-2 edunova-card shadow-elevated overflow-hidden z-50">
+            <div className="absolute left-0 right-0 mt-2 edunova-card bg-[var(--bg-surface-elevated)] shadow-elevated overflow-hidden z-50">
               {filteredSuggestions.map((item, idx) => (
                 <button
                   key={idx}
@@ -132,13 +131,13 @@ export default function Header({ user, activeTab = 'dashboard', onLogout, onTogg
                     setRawQuery('');
                     setShowSuggestions(false);
                   }}
-                  className="w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[var(--bg-surface-secondary)] border-b last:border-b-0 border-[var(--border-color)] transition-colors"
+                  className="w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[var(--bg-surface-secondary)] border-b last:border-b-0 border-[var(--border-secondary)] transition-colors"
                 >
                   <div>
                     <p className="text-xs font-semibold text-[var(--text-primary)]">{item.title}</p>
                     <p className="text-[11px] text-[var(--text-secondary)]">{item.type}</p>
                   </div>
-                  <ArrowRight size={14} className="text-[#2563EB] dark:text-[#60A5FA]" />
+                  <ArrowRight size={14} className="text-[var(--color-primary)]" />
                 </button>
               ))}
             </div>
@@ -154,14 +153,14 @@ export default function Header({ user, activeTab = 'dashboard', onLogout, onTogg
               type="button"
               onClick={() => setShowNotifications(!showNotifications)}
               aria-label="Centro de notificaciones"
-              className="relative p-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[#2563EB] dark:hover:text-[#60A5FA] hover:border-[#2563EB] transition-colors"
+              className="relative p-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--color-primary)] hover:border-[var(--color-primary)] transition-colors"
             >
               <Bell size={17} />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#2563EB]" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[var(--color-turquoise)]" />
             </button>
 
             {showNotifications && (
-              <div className="absolute right-0 mt-2 w-72 sm:w-80 edunova-card shadow-elevated p-4 z-50 space-y-3">
+              <div className="absolute right-0 mt-2 w-72 sm:w-80 edunova-card bg-[var(--bg-surface-elevated)] shadow-elevated p-4 z-50 space-y-3">
                 <div className="flex items-center justify-between">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
                     Notificaciones
@@ -172,7 +171,7 @@ export default function Header({ user, activeTab = 'dashboard', onLogout, onTogg
                       setShowNotifications(false);
                       onNavigate('notificaciones');
                     }}
-                    className="text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline"
+                    className="text-xs font-semibold text-[var(--color-primary)] hover:underline"
                   >
                     Ver todas
                   </button>
@@ -197,10 +196,10 @@ export default function Header({ user, activeTab = 'dashboard', onLogout, onTogg
           <button
             type="button"
             onClick={() => setShowPerfilModal(true)}
-            className="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] hover:border-[#2563EB] transition-colors"
+            className="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] hover:border-[var(--color-primary)] transition-colors"
             title="Mi Perfil"
           >
-            <div className="w-7 h-7 rounded-lg bg-[#2563EB] text-white text-xs font-bold flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg bg-[#4056A1] text-white dark:bg-[#8F9FE8] dark:text-[#171923] text-xs font-bold flex items-center justify-center">
               {initials}
             </div>
             <div className="hidden sm:block text-left">
@@ -218,7 +217,7 @@ export default function Header({ user, activeTab = 'dashboard', onLogout, onTogg
             onClick={onLogout}
             title="Cerrar sesión"
             aria-label="Cerrar sesión"
-            className="hidden sm:inline-flex p-2 rounded-lg border border-[var(--border-color)] text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
+            className="hidden sm:inline-flex p-2 rounded-lg border border-[var(--border-color)] text-[#D95B63] hover:bg-[#FCE8E9] dark:hover:bg-[#482B33] transition-colors"
           >
             <LogOut size={16} />
           </button>

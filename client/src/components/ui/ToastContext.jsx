@@ -19,17 +19,17 @@ export function ToastProvider({ children }) {
   }, [removeToast]);
 
   const iconMap = {
-    success: <CheckCircle2 size={18} className="text-emerald-600 dark:text-emerald-400 shrink-0" />,
-    error: <AlertCircle size={18} className="text-rose-600 dark:text-rose-400 shrink-0" />,
-    warning: <AlertTriangle size={18} className="text-amber-600 dark:text-amber-400 shrink-0" />,
-    info: <Info size={18} className="text-blue-600 dark:text-blue-400 shrink-0" />,
+    success: <CheckCircle2 size={18} className="text-[#299D69] shrink-0" />,
+    error: <AlertCircle size={18} className="text-[#D95B63] shrink-0" />,
+    warning: <AlertTriangle size={18} className="text-[#D99A3D] shrink-0" />,
+    info: <Info size={18} className="text-[#4056A1] dark:text-[#8F9FE8] shrink-0" />,
   };
 
   const borderMap = {
-    success: 'border-l-4 border-l-emerald-500',
-    error: 'border-l-4 border-l-rose-500',
-    warning: 'border-l-4 border-l-amber-500',
-    info: 'border-l-4 border-l-blue-600',
+    success: 'border-l-4 border-l-[#299D69]',
+    error: 'border-l-4 border-l-[#D95B63]',
+    warning: 'border-l-4 border-l-[#D99A3D]',
+    info: 'border-l-4 border-l-[#4056A1] dark:border-l-[#8F9FE8]',
   };
 
   return (
@@ -43,7 +43,7 @@ export function ToastProvider({ children }) {
           <div
             key={t.id}
             role="alert"
-            className={`pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-color)] shadow-elevated transition-all ${borderMap[t.type] || borderMap.info}`}
+            className={`pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] border border-[var(--border-color)] shadow-elevated transition-all ${borderMap[t.type] || borderMap.info}`}
           >
             {iconMap[t.type] || iconMap.info}
             <p className="text-sm font-medium flex-1 leading-snug">{t.message}</p>

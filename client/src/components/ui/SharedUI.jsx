@@ -1,5 +1,16 @@
 import React from 'react';
-import { Sun, Moon, Inbox, AlertTriangle, X } from 'lucide-react';
+import {
+  Sun,
+  Moon,
+  Inbox,
+  AlertTriangle,
+  X,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  Info,
+  RotateCcw
+} from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 
 export function ThemeToggle({ className = '' }) {
@@ -12,16 +23,16 @@ export function ThemeToggle({ className = '' }) {
       onClick={toggleTheme}
       aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
       title={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-      className={`inline-flex items-center justify-center gap-2 px-3 h-9 rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[#2563EB] dark:hover:border-[#60A5FA] transition-colors text-xs font-medium ${className}`}
+      className={`inline-flex items-center justify-center gap-2 px-3 h-9 rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--color-primary)] transition-colors text-xs font-medium ${className}`}
     >
       {isDark ? (
         <>
-          <Sun size={15} className="text-amber-400" />
+          <Sun size={15} className="text-[#F0A85B]" />
           <span className="hidden sm:inline">Claro</span>
         </>
       ) : (
         <>
-          <Moon size={15} className="text-[#2563EB]" />
+          <Moon size={15} className="text-[#4056A1]" />
           <span className="hidden sm:inline">Oscuro</span>
         </>
       )}
@@ -31,21 +42,31 @@ export function ThemeToggle({ className = '' }) {
 
 export function StatusBadge({ status, label }) {
   const normalized = String(status || '').toUpperCase();
-  let styles = 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700';
 
-  if (['APROBADO', 'APROBADA', 'ACTIVO', 'VERIFICADO', 'ASISTIO', 'PRESENTE', 'RESUELTA', 'DISPONIBLE'].includes(normalized)) {
-    styles = 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800';
-  } else if (['PENDIENTE', 'EN_PROCESO', 'EN_REVISION', 'RETARDO', 'MANTENIMIENTO'].includes(normalized)) {
-    styles = 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800';
-  } else if (['NO_APROBADO', 'NO_APROBADA', 'REPROBADO', 'INACTIVO', 'BLOQUEADO', 'AUSENTE', 'CRITICO', 'RECHAZADA'].includes(normalized)) {
-    styles = 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800';
-  } else if (['INFO', 'ADMIN', 'INSTRUCTOR', 'APRENDIZ'].includes(normalized)) {
-    styles = 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800';
+  let bg = 'bg-[var(--bg-surface-secondary)] text-[var(--text-secondary)] border-[var(--border-color)]';
+  let Icon = Info;
+
+  if (['APROBADO', 'APROBADA', 'ACTIVO', 'VERIFICADO', 'ASISTIO', 'PRESENTE', 'RESUELTA', 'DISPONIBLE', 'SUPERADA'].includes(normalized)) {
+    bg = 'bg-[#E1F3E9] text-[#299D69] border-[#299D69]/25 dark:bg-[#203B30] dark:text-[#62C4BB] dark:border-[#299D69]/40';
+    Icon = CheckCircle2;
+  } else if (['PENDIENTE', 'EN_PROCESO', 'EN_REVISION', 'RETARDO', 'MANTENIMIENTO', 'PUBLICADA', 'ACTIVA'].includes(normalized)) {
+    bg = 'bg-[#FFF2DC] text-[#D99A3D] border-[#D99A3D]/25 dark:bg-[#493B2D] dark:text-[#F0A85B] dark:border-[#F0A85B]/35';
+    Icon = Clock;
+  } else if (['NO_APROBADO', 'NO_APROBADA', 'REPROBADO', 'INACTIVO', 'BLOQUEADO', 'AUSENTE', 'CRITICO', 'RECHAZADA', 'REQUIERE_CORRECCION'].includes(normalized)) {
+    bg = 'bg-[#FCE8E9] text-[#D95B63] border-[#D95B63]/25 dark:bg-[#482B33] dark:text-[#F28B92] dark:border-[#D95B63]/40';
+    Icon = AlertCircle;
+  } else if (['RECUPERACION', 'REQUIERE_REFUERZO'].includes(normalized)) {
+    bg = 'bg-[#EAE4FC] text-[#7968C9] border-[#8B7BD8]/30 dark:bg-[#303957] dark:text-[#B9A8F5] dark:border-[#8B7BD8]/40';
+    Icon = RotateCcw;
+  } else if (['INFO', 'ADMIN', 'INSTRUCTOR', 'APRENDIZ', 'ENTREGADA'].includes(normalized)) {
+    bg = 'bg-[#E5EFFB] text-[#4056A1] border-[#4D91D9]/25 dark:bg-[#263950] dark:text-[#8F9FE8] dark:border-[#4D91D9]/35';
+    Icon = Info;
   }
 
   return (
-    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${styles}`}>
-      {label || status}
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${bg}`}>
+      <Icon size={12} className="shrink-0" aria-hidden="true" />
+      <span>{label || status}</span>
     </span>
   );
 }
@@ -53,7 +74,7 @@ export function StatusBadge({ status, label }) {
 export function EmptyState({ icon: Icon = Inbox, title = 'Sin registros disponibles', description = 'No hay información para mostrar con los filtros actuales.', action = null }) {
   return (
     <div className="edunova-card p-10 text-center flex flex-col items-center justify-center gap-3">
-      <div className="w-12 h-12 rounded-2xl bg-[#DBEAFE] dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center">
+      <div className="w-12 h-12 rounded-2xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] flex items-center justify-center">
         <Icon size={24} />
       </div>
       <div className="space-y-1 max-w-md">
@@ -69,15 +90,15 @@ export function ConfirmModal({ open, title, message, confirmLabel = 'Confirmar',
   if (!open) return null;
 
   const btnStyle = variant === 'danger'
-    ? 'bg-rose-600 hover:bg-rose-700 text-white'
-    : 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white';
+    ? 'bg-[#D95B63] hover:bg-[#C2474F] text-white'
+    : 'bg-[#4056A1] hover:bg-[#344889] text-white dark:bg-[#8F9FE8] dark:text-[#171923]';
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#171923]/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
       <div className="edunova-card w-full max-w-md p-6 shadow-elevated space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${variant === 'danger' ? 'bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400' : 'bg-[#DBEAFE] text-[#2563EB] dark:bg-blue-950/60 dark:text-[#60A5FA]'}`}>
+            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${variant === 'danger' ? 'bg-[#FCE8E9] text-[#D95B63] dark:bg-[#482B33]' : 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]'}`}>
               <AlertTriangle size={20} />
             </div>
             <h3 className="text-base font-bold text-[var(--text-primary)]">{title}</h3>
