@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
+import { useToast } from '../ui/ToastContext';
 import { 
   CalendarCheck, 
   Plus, 
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 
 export default function AsistenciaModule({ user }) {
+  const { addToast } = useToast();
   const [loading, setLoading] = useState(true);
   const [sesiones, setSesiones] = useState([]);
   const [estadisticas, setEstadisticas] = useState(null);
@@ -87,7 +89,7 @@ export default function AsistenciaModule({ user }) {
       loadData();
       setTimeout(() => setStatusMsg(''), 4000);
     } catch (err) {
-      alert(err.message);
+      addToast(err.message, 'error');
     }
   };
 
@@ -114,7 +116,7 @@ export default function AsistenciaModule({ user }) {
       loadData();
       setTimeout(() => setStatusMsg(''), 4000);
     } catch (err) {
-      alert(err.message);
+      addToast(err.message, 'error');
     }
   };
 
@@ -133,7 +135,7 @@ export default function AsistenciaModule({ user }) {
       loadData();
       setTimeout(() => setStatusMsg(''), 4000);
     } catch (err) {
-      alert(err.message);
+      addToast(err.message, 'error');
     }
   };
 

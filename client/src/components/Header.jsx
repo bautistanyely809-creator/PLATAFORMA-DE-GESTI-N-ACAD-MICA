@@ -1,257 +1,237 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { 
-  Search, 
-  Bell, 
-  Menu, 
-  LogOut, 
-  Clock, 
-  BookOpen,
-  ArrowRight,
+import {
+  Search,
+  Bell,
+  Menu,
+  LogOut,
+  ChevronRight,
   User,
-  ShieldCheck
+  Home,
+  ArrowRight
 } from 'lucide-react';
 import { useDebounce } from '../hooks/useDebounce';
+import { ThemeToggle } from './ui/SharedUI';
 import PerfilModal from './PerfilModal';
 
-export default function Header({ user, onLogout, onToggleMobileSidebar, onNavigate, onUserUpdated }) {
+const TAB_TITLES = {
+  dashboard: { section: 'Inicio', title: 'Panel Principal' },
+  competencias: { section: 'Núcleo Académico', title: 'Competencias y RAPs' },
+  evidencias: { section: 'Núcleo Académico', title: 'Gestión de Evidencias' },
+  recuperaciones: { section: 'Núcleo Académico', title: 'Recuperaciones' },
+  asistencia: { section: 'Núcleo Académico', title: 'Control de Asistencia' },
+  usuarios: { section: 'Gestión Institucional', title: 'Directorio de Usuarios' },
+  academico: { section: 'Gestión Institucional', title: 'Programas y Fichas' },
+  reportes: { section: 'Analítica', title: 'Reportes PDF y Excel' },
+  notificaciones: { section: 'Comunicaciones', title: 'Centro de Notificaciones' },
+  ai: { section: 'Inteligencia Artificial', title: 'EDUNOVA AI' },
+  calendario: { section: 'Ecosistema Campus', title: 'Calendario Académico' },
+  perfil360: { section: 'Ecosistema Campus', title: 'Perfil Académico 360°' },
+  alertas: { section: 'Ecosistema Campus', title: 'Alertas Tempranas' },
+  aula_virtual: { section: 'Ecosistema Campus', title: 'Aula Virtual LMS' },
+  ambientes: { section: 'Ecosistema Campus', title: 'Ambientes y Reservas' },
+  solicitudes: { section: 'Ecosistema Campus', title: 'Trámites y Solicitudes' }
+};
+
+export default function Header({ user, activeTab = 'dashboard', onLogout, onToggleMobileSidebar, onNavigate, onUserUpdated }) {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showPerfilModal, setShowPerfilModal] = useState(false);
   const [rawQuery, setRawQuery] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [headerAvatar, setHeaderAvatar] = useState(() => localStorage.getItem('edunova_user_avatar') || '');
 
-  useEffect(() => {
-    const handleAvatarUpdate = (e) => {
-      if (e.detail?.emoji) {
-        setHeaderAvatar(e.detail.emoji);
-      }
-    };
-    window.addEventListener('edunova_avatar_updated', handleAvatarUpdate);
-    return () => window.removeEventListener('edunova_avatar_updated', handleAvatarUpdate);
-  }, []);
-
-  // Búsqueda con retardo (Debounce de 300ms)
-  const debouncedQuery = useDebounce(rawQuery, 300);
+  const debouncedQuery = useDebounce(rawQuery, 250);
+  const breadcrumb = TAB_TITLES[activeTab] || { section: 'EDUNOVA', title: 'Módulo' };
 
   const catalog = [
-    { title: 'Ingeniería Frontend Moderna (React y Tailwind)', type: 'Curso', tab: 'competencias' },
-    { title: 'Sistemas Backend y APIs REST (Node y Express)', type: 'Curso', tab: 'competencias' },
-    { title: 'Despacho de Prototipo UI en Figma', type: 'Evidencia', tab: 'evidencias' },
-    { title: 'Esquema Relacional en MySQL 8', type: 'Evidencia', tab: 'evidencias' },
-    { title: 'Interceptores Axios y JWT', type: 'Evidencia', tab: 'evidencias' },
-    { title: 'Carlos Mendoza (Líder Técnico)', type: 'Docente', tab: 'usuarios' },
-    { title: 'Laura Gómez (Líder Backend)', type: 'Docente', tab: 'usuarios' }
+    { title: 'Competencias y Resultados de Aprendizaje', type: 'Módulo M1', tab: 'competencias' },
+    { title: 'Entregas y Calificación de Evidencias', type: 'Módulo M2', tab: 'evidencias' },
+    { title: 'Planes de Recuperación y Mejoramiento', type: 'Módulo M3', tab: 'recuperaciones' },
+    { title: 'Registro de Asistencia y Excusas', type: 'Módulo M4', tab: 'asistencia' },
+    { title: 'Reportes SENA PDF y Exportación CSV', type: 'Módulo M5', tab: 'reportes' },
+    { title: 'Asistente EDUNOVA AI (MySQL 8)', type: 'Módulo M7', tab: 'ai' },
+    { title: 'Calendario Académico y Eventos', type: 'Agenda', tab: 'calendario' },
+    { title: 'Ambientes de Formación y Reservas', type: 'Campus', tab: 'ambientes' },
+    { title: 'Centro de Solicitudes Institucionales', type: 'Trámites', tab: 'solicitudes' },
+    ...(user?.rol === 'ADMIN' || user?.rol === 'INSTRUCTOR' ? [
+      { title: 'Directorio de Usuarios y Cuentas', type: 'Admin', tab: 'usuarios' },
+      { title: 'Programas y Fichas de Formación', type: 'Admin', tab: 'academico' }
+    ] : [])
   ];
 
   const filteredSuggestions = useMemo(() => {
     if (!debouncedQuery.trim()) return [];
     const q = debouncedQuery.toLowerCase();
-    return catalog.filter(item => item.title.toLowerCase().includes(q)).slice(0, 4);
-  }, [debouncedQuery]);
+    return catalog.filter(
+      (item) => item.title.toLowerCase().includes(q) || item.type.toLowerCase().includes(q)
+    ).slice(0, 5);
+  }, [debouncedQuery, user?.rol]);
 
-  const notifications = [
-    {
-      id: 1,
-      title: 'EVIDENCIA REGISTRADA',
-      desc: '"Prototipo en Figma" verificada y calificada con 4.8 / 5.0 (Aprobada).',
-      time: 'HACE 2 HORAS',
-      accent: 'border-l-2 border-[#a0ca92]'
-    },
-    {
-      id: 2,
-      title: 'SUGERENCIA DE EDUNOVA AI',
-      desc: 'Módulo práctico sugerido para control de errores asíncronos en Axios.',
-      time: 'HACE 5 HORAS',
-      accent: 'border-l-2 border-[#ee6018]'
-    },
-    {
-      id: 3,
-      title: 'VENCIMIENTO PRÓXIMO',
-      desc: 'Entregable 2: Estructura React y Tailwind vence en 4 días.',
-      time: 'AYER',
-      accent: 'border-l-2 border-[#8a8380]'
-    }
-  ];
+  useEffect(() => {
+    const closeAll = () => setShowSuggestions(false);
+    window.addEventListener('click', closeAll);
+    return () => window.removeEventListener('click', closeAll);
+  }, []);
+
+  const initials = `${user?.nombre?.charAt(0) || 'U'}${user?.apellido?.charAt(0) || ''}`.toUpperCase();
 
   return (
-    <header className="h-16 px-4 sm:px-6 bg-[#101010] border-b border-[#3d3a39] flex items-center justify-between shrink-0">
-      
-      {/* Barra de Búsqueda */}
-      <div className="flex items-center gap-3 flex-1 max-w-lg relative">
-        <button
-          onClick={onToggleMobileSidebar}
-          className="lg:hidden p-1.5 rounded-[3px] text-[#8a8380] hover:text-[#eeeeee] hover:bg-[#1d1a18] border border-[#3d3a39]"
-          title="Abrir menú"
-        >
-          <Menu size={16} />
-        </button>
+    <>
+      <header className="h-16 px-4 sm:px-6 bg-[var(--bg-surface)] border-b border-[var(--border-color)] flex items-center justify-between gap-4 shrink-0 sticky top-0 z-30">
+        {/* Izquierda: Menú móvil + Breadcrumbs */}
+        <div className="flex items-center gap-3 min-w-0">
+          <button
+            type="button"
+            onClick={onToggleMobileSidebar}
+            className="lg:hidden p-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-secondary)] border border-[var(--border-color)]"
+            aria-label="Abrir menú lateral"
+          >
+            <Menu size={18} />
+          </button>
 
-        <div className="relative w-full">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8a8380]" />
-          <input
-            type="text"
-            value={rawQuery}
-            onChange={(e) => {
-              setRawQuery(e.target.value);
-              setShowSuggestions(true);
-            }}
-            onFocus={() => setShowSuggestions(true)}
-            placeholder="Buscar actividades, cursos, telemetría..."
-            className="w-full pl-9 pr-16 py-1.5 bg-[#1d1a18] border border-[#3d3a39] rounded-[3px] text-xs text-[#eeeeee] font-sans placeholder:text-[#8a8380] focus:outline-none focus:border-[#eeeeee] transition-colors"
-          />
-          <div className="hidden sm:flex items-center gap-1 absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 bg-[#101010] border border-[#3d3a39] rounded-[3px] text-[10px] font-mono text-[#8a8380]">
-            <span>⌘K</span>
+          <nav aria-label="Ruta de navegación" className="hidden md:flex items-center gap-1.5 text-xs font-medium min-w-0">
+            <button
+              type="button"
+              onClick={() => onNavigate('dashboard')}
+              className="text-[var(--text-secondary)] hover:text-[#2563EB] dark:hover:text-[#60A5FA] flex items-center gap-1 transition-colors"
+            >
+              <Home size={13} />
+              <span>EDUNOVA</span>
+            </button>
+            <ChevronRight size={13} className="text-[var(--text-secondary)] shrink-0" />
+            <span className="text-[var(--text-secondary)] truncate">{breadcrumb.section}</span>
+            <ChevronRight size={13} className="text-[var(--text-secondary)] shrink-0" />
+            <span className="font-semibold text-[var(--text-primary)] truncate">{breadcrumb.title}</span>
+          </nav>
+        </div>
+
+        {/* Centro: Buscador Global */}
+        <div className="flex-1 max-w-md relative" onClick={(e) => e.stopPropagation()}>
+          <div className="relative">
+            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]" />
+            <input
+              type="search"
+              value={rawQuery}
+              onChange={(e) => {
+                setRawQuery(e.target.value);
+                setShowSuggestions(true);
+              }}
+              onFocus={() => setShowSuggestions(true)}
+              placeholder="Buscar módulos, evidencias, reportes..."
+              aria-label="Buscador global"
+              className="w-full pl-10 pr-4 h-9 rounded-xl bg-[var(--bg-surface-secondary)] border border-[var(--border-color)] text-xs sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[#2563EB] dark:focus:border-[#60A5FA] transition-colors"
+            />
           </div>
 
-          {/* Menú de Coincidencias Rápidas */}
           {showSuggestions && filteredSuggestions.length > 0 && (
-            <div className="absolute left-0 right-0 top-full mt-1.5 bg-[#1d1a18] border border-[#3d3a39] rounded-[3px] p-1.5 shadow-2xl z-50">
-              <div className="font-mono text-[10px] text-[#8a8380] px-2 py-1 uppercase tracking-wider">
-                Coincidencias Rápidas ({filteredSuggestions.length})
-              </div>
+            <div className="absolute left-0 right-0 mt-2 edunova-card shadow-elevated overflow-hidden z-50">
               {filteredSuggestions.map((item, idx) => (
                 <button
                   key={idx}
+                  type="button"
                   onClick={() => {
-                    setShowSuggestions(false);
+                    onNavigate(item.tab);
                     setRawQuery('');
-                    if (onNavigate) onNavigate(item.tab);
+                    setShowSuggestions(false);
                   }}
-                  className="w-full flex items-center justify-between p-2 rounded-[3px] hover:bg-[#101010] text-left text-xs transition-colors"
+                  className="w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[var(--bg-surface-secondary)] border-b last:border-b-0 border-[var(--border-color)] transition-colors"
                 >
-                  <div className="flex items-center gap-2">
-                    <BookOpen size={13} className="text-[#a0ca92]" />
-                    <span className="text-[#eeeeee]">{item.title}</span>
+                  <div>
+                    <p className="text-xs font-semibold text-[var(--text-primary)]">{item.title}</p>
+                    <p className="text-[11px] text-[var(--text-secondary)]">{item.type}</p>
                   </div>
-                  <span className="font-mono text-[10px] uppercase text-[#8a8380] bg-[#101010] px-1.5 py-0.5 rounded-[3px] border border-[#3d3a39]">
-                    {item.type}
-                  </span>
+                  <ArrowRight size={14} className="text-[#2563EB] dark:text-[#60A5FA]" />
                 </button>
               ))}
             </div>
           )}
         </div>
-      </div>
 
-      {/* Controles del Lado Derecho */}
-      <div className="flex items-center gap-3 sm:gap-4 ml-4">
-        
-        {/* Estado del Nodo en Vivo */}
-        <div className="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-[3px] bg-[#1d1a18] border border-[#3d3a39] text-xs font-mono">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#a0ca92]"></span>
-          <span className="text-[11px] text-[#eeeeee] uppercase tracking-tight">NODO 01 // EN LÍNEA</span>
-        </div>
+        {/* Derecha: Selector Tema, Notificaciones, Perfil y Salir */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <ThemeToggle />
 
-        {/* Insignia Institucional */}
-        <div className="hidden xl:flex items-center gap-2 px-2.5 py-1 rounded-[3px] border border-[#3d3a39] font-mono text-[11px] text-[#8a8380] uppercase">
-          <span>SENA · REGIONAL HUILA</span>
-        </div>
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowNotifications(!showNotifications)}
+              aria-label="Centro de notificaciones"
+              className="relative p-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[#2563EB] dark:hover:text-[#60A5FA] hover:border-[#2563EB] transition-colors"
+            >
+              <Bell size={17} />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#2563EB]" />
+            </button>
 
-        {/* Notificaciones */}
-        <div className="relative">
-          <button 
-            onClick={() => setShowNotifications(!showNotifications)}
-            title="Centro de notificaciones"
-            className="p-1.5 rounded-[3px] bg-[#1d1a18] hover:bg-[#24211f] text-[#8a8380] hover:text-[#eeeeee] border border-[#3d3a39] transition-colors relative"
-          >
-            <Bell size={15} />
-            <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-[#ee6018]"></span>
-          </button>
-
-          {showNotifications && (
-            <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-[#1d1a18] border border-[#3d3a39] rounded-[3px] shadow-2xl p-3 space-y-2 z-50">
-              <div className="flex items-center justify-between pb-2 border-b border-[#3d3a39]">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs uppercase tracking-wider text-[#eeeeee]">
-                    Novedades y Telemetría
-                  </span>
-                  <span className="font-mono text-[10px] bg-[#ee6018]/15 text-[#ee6018] px-1.5 py-0.5 rounded-[3px] border border-[#ee6018]/30">
-                    3 Nuevas
-                  </span>
+            {showNotifications && (
+              <div className="absolute right-0 mt-2 w-72 sm:w-80 edunova-card shadow-elevated p-4 z-50 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
+                    Notificaciones
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowNotifications(false);
+                      onNavigate('notificaciones');
+                    }}
+                    className="text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline"
+                  >
+                    Ver todas
+                  </button>
                 </div>
-                <button 
-                  onClick={() => setShowNotifications(false)}
-                  className="font-mono text-[10px] text-[#8a8380] hover:text-[#eeeeee] uppercase"
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Consulta tus alertas académicas, entregas calificadas y avisos institucionales en tiempo real.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowNotifications(false);
+                    onNavigate('notificaciones');
+                  }}
+                  className="w-full edunova-btn-primary text-xs h-9"
                 >
-                  Cerrar
+                  Abrir Centro de Notificaciones
                 </button>
               </div>
+            )}
+          </div>
 
-              <div className="space-y-1.5 max-h-72 overflow-y-auto">
-                {notifications.map((item) => (
-                  <div 
-                    key={item.id}
-                    className={`p-2.5 bg-[#101010] hover:bg-[#151515] rounded-[3px] border border-[#3d3a39] space-y-1 ${item.accent}`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-[10px] text-[#eeeeee] uppercase tracking-wide">
-                        {item.title}
-                      </span>
-                      <span className="font-mono text-[10px] text-[#8a8380] flex items-center gap-1">
-                        <Clock size={10} />
-                        {item.time}
-                      </span>
-                    </div>
-                    <p className="text-xs text-[#8a8380] leading-snug">
-                      {item.desc}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              <button
-                onClick={() => { setShowNotifications(false); onNavigate && onNavigate('notificaciones'); }}
-                className="w-full py-1.5 bg-[#101010] hover:bg-[#151515] border border-[#3d3a39] text-[#ee6018] rounded-[3px] font-mono text-[10px] uppercase text-center mt-2 block transition-colors"
-              >
-                Abrir Centro de Notificaciones →
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Identidad de Usuario y Perfil Modal (HU-04) */}
-        <div className="flex items-center gap-2.5 pl-2 sm:border-l sm:border-[#3d3a39]">
           <button
+            type="button"
             onClick={() => setShowPerfilModal(true)}
-            title="Ver y editar perfil (HU-04)"
-            className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+            className="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] hover:border-[#2563EB] transition-colors"
+            title="Mi Perfil"
           >
-            <div className="w-7 h-7 rounded-[3px] bg-[#1d1a18] border border-[#3d3a39] text-[#eeeeee] flex items-center justify-center font-mono text-sm font-normal">
-              {headerAvatar || `${user?.nombre?.charAt(0) || 'U'}${user?.apellido?.charAt(0) || ''}`}
+            <div className="w-7 h-7 rounded-lg bg-[#2563EB] text-white text-xs font-bold flex items-center justify-center">
+              {initials}
             </div>
-            
-            <div className="hidden lg:block text-left">
-              <p className="text-xs text-[#eeeeee] font-normal leading-tight truncate max-w-[110px]">
+            <div className="hidden sm:block text-left">
+              <p className="text-xs font-semibold text-[var(--text-primary)] leading-tight max-w-[110px] truncate">
                 {user?.nombre}
               </p>
-              <p className="font-mono text-[10px] text-[#8a8380] uppercase leading-tight">
-                {user?.rol || 'APRENDIZ'}
+              <p className="text-[10px] font-medium text-[var(--text-secondary)] leading-tight">
+                {user?.rol}
               </p>
             </div>
           </button>
 
           <button
+            type="button"
             onClick={onLogout}
-            title="Cerrar sesión segura (HU-05)"
-            className="hidden sm:flex p-1.5 rounded-[3px] text-[#8a8380] hover:text-[#ee6018] hover:bg-[#1d1a18] border border-transparent hover:border-[#3d3a39] transition-colors"
+            title="Cerrar sesión"
+            aria-label="Cerrar sesión"
+            className="hidden sm:inline-flex p-2 rounded-lg border border-[var(--border-color)] text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
           >
-            <LogOut size={15} />
+            <LogOut size={16} />
           </button>
         </div>
+      </header>
 
-      </div>
-
-      {/* Modal de Actualización de Perfil (HU-04) */}
       {showPerfilModal && (
         <PerfilModal
           user={user}
           onClose={() => setShowPerfilModal(false)}
-          onUserUpdated={(u) => {
-            if (onUserUpdated) onUserUpdated(u);
-          }}
+          onUserUpdated={onUserUpdated}
         />
       )}
-
-    </header>
+    </>
   );
 }

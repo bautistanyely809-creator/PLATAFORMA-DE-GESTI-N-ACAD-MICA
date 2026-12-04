@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
+import { useToast } from '../ui/ToastContext';
 import { 
   Plus, 
   Upload, 
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react';
 
 export default function EvidenciasModule({ user }) {
+  const { addToast } = useToast();
   const [loading, setLoading] = useState(true);
   const [evidencias, setEvidencias] = useState([]);
   const [filtroEstado, setFiltroEstado] = useState('');
@@ -72,7 +74,7 @@ export default function EvidenciasModule({ user }) {
     // HU-15: Validar ponderación entre 1% y 100%
     const pct = Number(crearForm.porcentaje);
     if (isNaN(pct) || pct < 1 || pct > 100) {
-      alert('La ponderación debe ubicarse entre 1% y 100%.');
+      addToast('La ponderación debe ubicarse entre 1% y 100%.', 'error');
       return;
     }
 
@@ -93,7 +95,7 @@ export default function EvidenciasModule({ user }) {
       loadEvidencias();
       setTimeout(() => setStatusMsg(''), 4000);
     } catch (err) {
-      alert(err.message);
+      addToast(err.message, 'error');
     }
   };
 
@@ -104,7 +106,7 @@ export default function EvidenciasModule({ user }) {
     const ext = (entregarForm.archivo_nombre || '').split('.').pop().toLowerCase();
     const prohibidas = ['exe', 'bat', 'cmd', 'sh', 'php', 'vbs', 'msi', 'ps1'];
     if (prohibidas.includes(ext)) {
-      alert(`La extensión .${ext} no está permitida por políticas de seguridad institucional.`);
+      addToast(`La extensión .${ext} no está permitida por políticas de seguridad institucional.`, 'error');
       return;
     }
 
@@ -121,7 +123,7 @@ export default function EvidenciasModule({ user }) {
       loadEvidencias();
       setTimeout(() => setStatusMsg(''), 4000);
     } catch (err) {
-      alert(err.message);
+      addToast(err.message, 'error');
     }
   };
 
@@ -131,7 +133,7 @@ export default function EvidenciasModule({ user }) {
     // HU-17: Validación de escala institucional 0.0 a 5.0
     const nota = Number(calificarForm.calificacion);
     if (isNaN(nota) || nota < 0 || nota > 5.0) {
-      alert('La calificación debe ubicarse en la escala institucional de 0.0 a 5.0.');
+      addToast('La calificación debe ubicarse en la escala institucional de 0.0 a 5.0.', 'error');
       return;
     }
 
@@ -146,7 +148,7 @@ export default function EvidenciasModule({ user }) {
       loadEvidencias();
       setTimeout(() => setStatusMsg(''), 4000);
     } catch (err) {
-      alert(err.message);
+      addToast(err.message, 'error');
     }
   };
 

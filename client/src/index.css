@@ -4,162 +4,314 @@
 
 @layer base {
   :root {
-    --color-obsidian-canvas: #101010;
-    --color-carbon-lift: #1d1a18;
-    --color-ash-stroke: #3d3a39;
-    --color-graphite-mid: #4d4947;
-    --color-warm-granite: #8a8380;
-    --color-pale-stone: #b8b3b0;
-    --color-bone: #eeeeee;
-    --color-chalk: #fafafa;
-    --color-signal-orange: #ee6018;
-    --color-metric-green: #a0ca92;
+    --color-primary: #2563EB;
+    --color-primary-hover: #1D4ED8;
+    --color-primary-soft: #DBEAFE;
+    --color-secondary: #3B82F6;
 
-    --font-geist: 'Geist', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-geist-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --bg-canvas: #F5F7FB;
+    --bg-surface: #FFFFFF;
+    --bg-surface-secondary: #F8FAFC;
+    --text-primary: #172B4D;
+    --text-secondary: #64748B;
+    --border-color: #E2E8F0;
 
-    --radius-sm: 3px;
-    --radius-lg: 10px;
-    --radius-2xl: 20px;
+    --color-success: #16A34A;
+    --color-success-bg: #DCFCE7;
+    --color-warning: #D97706;
+    --color-warning-bg: #FEF3C7;
+    --color-danger: #DC2626;
+    --color-danger-bg: #FEE2E2;
+    --color-info: #2563EB;
+    --color-info-bg: #DBEAFE;
+    --color-accent-orange: #EE6018;
+  }
+
+  .dark {
+    --color-primary: #60A5FA;
+    --color-primary-hover: #3B82F6;
+    --color-primary-soft: rgba(96, 165, 250, 0.16);
+    --color-secondary: #3B82F6;
+
+    --bg-canvas: #0D1424;
+    --bg-surface: #172238;
+    --bg-surface-secondary: #1E2D45;
+    --text-primary: #E5EDF8;
+    --text-secondary: #94A3B8;
+    --border-color: #293B55;
+
+    --color-success: #34D399;
+    --color-success-bg: rgba(52, 211, 153, 0.15);
+    --color-warning: #FBBF24;
+    --color-warning-bg: rgba(251, 191, 36, 0.15);
+    --color-danger: #F87171;
+    --color-danger-bg: rgba(248, 113, 113, 0.15);
+    --color-info: #60A5FA;
+    --color-info-bg: rgba(96, 165, 250, 0.15);
   }
 
   html {
     scroll-behavior: smooth;
-    background-color: #101010;
-    color: #eeeeee;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
   }
 
   body {
-    background-color: #101010;
-    color: #eeeeee;
-    font-family: var(--font-geist);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     min-height: 100vh;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.02em;
   }
 }
 
 /* ============================================================ */
-/* FACTORY DESIGN SURFACES                                     */
+/* EDUNOVA DESIGN SYSTEM COMPONENTS                             */
 /* ============================================================ */
 
-/* Bone Card: The signature figure on dark ground */
-.bone-card {
-  background-color: #eeeeee;
-  color: #101010;
+.edunova-card {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.edunova-card-interactive:hover {
+  border-color: var(--color-primary);
+  box-shadow: 0 8px 24px -4px rgba(37, 99, 235, 0.12);
+}
+
+.edunova-surface-muted {
+  background-color: var(--bg-surface-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+}
+
+.edunova-btn-primary {
+  background-color: #2563EB;
+  color: #FFFFFF;
   border-radius: 10px;
-  border: 1px solid #eeeeee;
+  padding: 0 16px;
+  height: 40px;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-/* Carbon Lift Panel: Raised dark control surface */
-.carbon-panel {
-  background-color: #1d1a18;
-  border: 1px solid #3d3a39;
+.edunova-btn-primary:hover:not(:disabled) {
+  background-color: #1D4ED8;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+}
+
+.edunova-btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.edunova-btn-secondary {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
   border-radius: 10px;
-}
-
-/* Metric Tile: Flat instrument data cell with 1px hairline divider */
-.metric-tile {
-  background-color: #101010;
-  border: 1px solid #3d3a39;
-  border-radius: 10px;
-  padding: 20px;
-  transition: border-color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.metric-tile:hover {
-  border-color: #8a8380;
-}
-
-/* Botones con estilo Factory */
-.factory-btn-primary {
-  background-color: #fafafa;
-  color: #101010;
-  border-radius: 3px;
-  padding: 0 14px;
-  height: 36px;
+  padding: 0 16px;
+  height: 40px;
   font-size: 14px;
   font-weight: 500;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: opacity 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  gap: 8px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
+.edunova-btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg-surface-secondary);
+  border-color: var(--color-primary);
+}
+
+.edunova-input {
+  width: 100%;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.edunova-input::placeholder {
+  color: var(--text-secondary);
+}
+
+.edunova-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+/* ============================================================ */
+/* ADAPTADOR DE COMPATIBILIDAD PARA MÓDULOS LEGADOS EN AMBOS TEMAS */
+/* Garantiza contraste y consistencia en Claro y Oscuro         */
+/* ============================================================ */
+html:not(.dark) .bg-\[\#101010\] {
+  background-color: #F5F7FB !important;
+  color: #172B4D !important;
+}
+html:not(.dark) .bg-\[\#1d1a18\],
+html:not(.dark) .bg-\[\#151413\],
+html:not(.dark) .bg-\[\#171514\] {
+  background-color: #FFFFFF !important;
+  color: #172B4D !important;
+}
+html:not(.dark) .bg-\[\#262220\],
+html:not(.dark) .bg-\[\#221f1d\] {
+  background-color: #F8FAFC !important;
+}
+html:not(.dark) .border-\[\#3d3a39\],
+html:not(.dark) .border-\[\#2e2b2a\] {
+  border-color: #E2E8F0 !important;
+}
+html:not(.dark) .text-\[\#eeeeee\],
+html:not(.dark) .text-\[\#fafafa\],
+html:not(.dark) .text-white {
+  color: #172B4D;
+}
+html:not(.dark) .bg-\[\#2563EB\] .text-white,
+html:not(.dark) .bg-\[\#2563EB\].text-white,
+html:not(.dark) .bg-blue-600 .text-white,
+html:not(.dark) .bg-blue-600.text-white,
+html:not(.dark) .bg-\[\#ee6018\].text-white,
+html:not(.dark) .bg-emerald-600.text-white,
+html:not(.dark) .bg-rose-600.text-white {
+  color: #FFFFFF !important;
+}
+html:not(.dark) .text-\[\#8a8380\],
+html:not(.dark) .text-\[\#b8b3b0\] {
+  color: #64748B !important;
+}
+html:not(.dark) .bg-\[\#eeeeee\] {
+  background-color: #2563EB !important;
+  color: #FFFFFF !important;
+}
+html:not(.dark) .bg-\[\#fafafa\] {
+  background-color: #2563EB !important;
+  color: #FFFFFF !important;
+}
+
+.dark .bg-\[\#101010\] {
+  background-color: #0D1424 !important;
+}
+.dark .bg-\[\#1d1a18\],
+.dark .bg-\[\#151413\],
+.dark .bg-\[\#171514\] {
+  background-color: #172238 !important;
+}
+.dark .bg-\[\#262220\],
+.dark .bg-\[\#221f1d\] {
+  background-color: #1E2D45 !important;
+}
+.dark .border-\[\#3d3a39\],
+.dark .border-\[\#2e2b2a\] {
+  border-color: #293B55 !important;
+}
+.dark .text-\[\#eeeeee\],
+.dark .text-\[\#fafafa\] {
+  color: #E5EDF8 !important;
+}
+.dark .text-\[\#8a8380\],
+.dark .text-\[\#b8b3b0\] {
+  color: #94A3B8 !important;
+}
+.dark .bg-\[\#eeeeee\],
+.dark .bg-\[\#fafafa\] {
+  background-color: #3B82F6 !important;
+  color: #FFFFFF !important;
+}
+
+/* Legacy class bridges */
+.bone-card {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+.carbon-panel {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+}
+.metric-tile {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 20px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.metric-tile:hover {
+  border-color: var(--color-primary);
+}
+.factory-btn-primary {
+  background-color: #2563EB;
+  color: #FFFFFF !important;
+  border-radius: 10px;
+  padding: 0 16px;
+  height: 38px;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease;
+}
 .factory-btn-primary:hover {
-  opacity: 0.9;
+  background-color: #1D4ED8;
 }
-
-.factory-btn-dark {
-  background-color: #1d1a18;
-  color: #eeeeee;
-  border: 1px solid #3d3a39;
-  border-radius: 3px;
-  padding: 0 14px;
-  height: 36px;
-  font-size: 14px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: border-color 0.15s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.15s;
-}
-
-.factory-btn-dark:hover {
-  border-color: #8a8380;
-  background-color: #262220;
-}
-
+.factory-btn-dark,
 .factory-btn-ghost {
-  background: transparent;
-  color: #eeeeee;
-  border: 1px solid #3d3a39;
-  border-radius: 3px;
+  background-color: var(--bg-surface-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
   padding: 0 14px;
-  height: 36px;
-  font-size: 14px;
+  height: 38px;
+  font-size: 13px;
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: border-color 0.15s, color 0.15s;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
-
+.factory-btn-dark:hover,
 .factory-btn-ghost:hover {
-  border-color: #eeeeee;
-  color: #fafafa;
+  border-color: var(--color-primary);
 }
 
-/* Status Pulse: 6px filled circle */
-.status-pulse-orange {
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background-color: #ee6018;
-  display: inline-block;
-}
-
-.status-pulse-green {
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background-color: #a0ca92;
-  display: inline-block;
-}
-
-/* Scrollbar terminal */
+/* Scrollbar limpio */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
-
 ::-webkit-scrollbar-track {
-  background: #101010;
+  background: transparent;
 }
-
 ::-webkit-scrollbar-thumb {
-  background: #3d3a39;
-  border-radius: 3px;
+  background: var(--border-color);
+  border-radius: 9999px;
 }
-
 ::-webkit-scrollbar-thumb:hover {
-  background: #8a8380;
+  background: var(--text-secondary);
 }
