@@ -47,7 +47,6 @@ exports.getUsuarios = async (req, res) => {
         instructor: {
           select: {
             id_instructor: true,
-            documento: true,
             especialidad: true,
             telefono: true,
             cursos: {
@@ -101,8 +100,7 @@ exports.crearUsuario = async (req, res) => {
     if (documento) {
       const cleanDoc = documento.trim();
       const dupAprendiz = await prisma.aprendiz.findUnique({ where: { documento: cleanDoc } });
-      const dupInstructor = await prisma.instructor.findUnique({ where: { documento: cleanDoc } });
-      if (dupAprendiz || dupInstructor) {
+      if (dupAprendiz) {
         return res.status(409).json({ message: 'El número de documento ya está asociado a otra cuenta institucional.' });
       }
     }
@@ -133,7 +131,6 @@ exports.crearUsuario = async (req, res) => {
         await tx.instructor.create({
           data: {
             id_usuario: u.id_usuario,
-            documento: documento ? documento.trim() : `CC-${Date.now().toString().slice(-8)}`,
             especialidad: especialidad ? especialidad.trim() : 'Formación Profesional Integral',
             telefono: telefono ? telefono.trim() : null
           }

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
+import { useToast } from '../ui/ToastContext';
 import { 
   RotateCcw, 
   Plus, 
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react';
 
 export default function RecuperacionesModule({ user }) {
+  const { addToast } = useToast();
   const [loading, setLoading] = useState(true);
   const [recuperaciones, setRecuperaciones] = useState([]);
   const [pendientesRefuerzo, setPendientesRefuerzo] = useState([]);
@@ -95,7 +97,7 @@ export default function RecuperacionesModule({ user }) {
       loadData();
       setTimeout(() => setStatusMsg(''), 4000);
     } catch (err) {
-      alert(err.message);
+      addToast(err.message, 'error');
     }
   };
 
@@ -108,7 +110,7 @@ export default function RecuperacionesModule({ user }) {
       loadData();
       setTimeout(() => setStatusMsg(''), 4000);
     } catch (err) {
-      alert(err.message);
+      addToast(err.message, 'error');
     }
   };
 
@@ -127,7 +129,7 @@ export default function RecuperacionesModule({ user }) {
       loadData();
       setTimeout(() => setStatusMsg(''), 4000);
     } catch (err) {
-      alert(err.message);
+      addToast(err.message, 'error');
     }
   };
 

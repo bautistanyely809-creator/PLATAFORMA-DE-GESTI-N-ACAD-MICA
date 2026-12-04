@@ -64,6 +64,15 @@ export default function ApprenticeDashboard({ user, onNavigate }) {
     .filter(e => e.estado !== 'CANCELADO' && new Date(e.fecha_inicio) >= new Date(Date.now() - 86400000))
     .slice(0, 4);
 
+  const totalEv = Array.isArray(evidencias) ? evidencias.length : 0;
+  const aprobadas = Array.isArray(evidencias)
+    ? evidencias.filter((e) => (e.estado || '').toUpperCase() === 'APROBADA').length
+    : 0;
+  const pendientes = Array.isArray(evidencias)
+    ? evidencias.filter((e) => (e.estado || '').toUpperCase() !== 'APROBADA')
+    : [];
+  const progreso = totalEv > 0 ? Math.round((aprobadas / totalEv) * 100) : 0;
+
   return (
     <div className="space-y-6 max-w-7xl mx-auto animate-fadeIn">
       {/* Encabezado de Bienvenida Personalizado */}
@@ -233,6 +242,8 @@ export default function ApprenticeDashboard({ user, onNavigate }) {
                   </div>
                 ))}
               </div>
+            ) : (
+              <p className="text-xs text-[var(--text-secondary)]">Sin notificaciones nuevas por el momento.</p>
             )}
           </div>
 

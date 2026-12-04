@@ -11,7 +11,7 @@ exports.getProgramas = async (req, res) => {
     const programas = await prisma.programa.findMany({
       include: {
         cursos: {
-          select: { id_curso: true, codigo: true, nombre: true, estado: true }
+          select: { id_curso: true, nombre: true, estado: true }
         },
         competencias: {
           select: { id_competencia: true, codigo: true, nombre: true }
@@ -27,7 +27,7 @@ exports.getProgramas = async (req, res) => {
 
 exports.crearPrograma = async (req, res) => {
   try {
-    const { codigo, nombre, version, nivel } = req.body;
+    const { codigo, nombre, version, nivel, descripcion } = req.body;
 
     if (!codigo || !nombre) {
       return res.status(400).json({ message: 'El código y nombre del programa son obligatorios.' });
@@ -35,7 +35,6 @@ exports.crearPrograma = async (req, res) => {
 
     const cleanCodigo = codigo.trim().toUpperCase();
 
-    // Validar código duplicado
     const exist = await prisma.programa.findUnique({
       where: { codigo: cleanCodigo }
     });
@@ -43,12 +42,15 @@ exports.crearPrograma = async (req, res) => {
       return res.status(409).json({ message: 'Ya existe un programa de formación con este código.' });
     }
 
+    const metaDescripcion = descripcion
+      ? descripcion.trim()
+      : `Nivel: ${nivel || 'TECNOLOGO'} · Versión ${version ? version.trim() : '1.0'}`;
+
     const programa = await prisma.programa.create({
       data: {
         codigo: cleanCodigo,
         nombre: nombre.trim(),
-        version: version ? version.trim() : '1.0',
-        nivel: nivel || 'TECNOLOGO',
+        descripcion: metaDescripcion,
         estado: 'ACTIVO'
       }
     });
@@ -89,23 +91,25 @@ exports.getFichas = async (req, res) => {
       orderBy: { id_curso: 'desc' }
     });
 
-    // Formatear resumen
-    const resumen = fichas.map(f => ({
+    const resumen = fichas.map((f) => ({
       id_curso: f.id_curso,
-      codigo: f.codigo,
+      codigo: String(f.id_curso),
       nombre: f.nombre,
+      descripcion: f.descripcion,
       estado: f.estado,
       fecha_inicio: f.fecha_inicio,
       fecha_fin: f.fecha_fin,
-      programa: f.programa ? { id_programa: f.programa.id_programa, nombre: f.programa.nombre, codigo: f.programa.codigo } : null,
+      programa: f.programa
+        ? { id_programa: f.programa.id_programa, nombre: f.programa.nombre, codigo: f.programa.codigo }
+        : null,
       total_aprendices: f.inscripciones.length,
       total_instructores: f.instructores.length,
-      instructores: f.instructores.map(i => ({
+      instructores: f.instructores.map((i) => ({
         id_instructor: i.id_instructor,
         nombre: `${i.instructor.usuario.nombre} ${i.instructor.usuario.apellido}`,
-        rol_docente: i.rol_docente
+        rol_docente: 'TITULAR'
       })),
-      aprendices: f.inscripciones.map(ins => ({
+      aprendices: f.inscripciones.map((ins) => ({
         id_inscripcion: ins.id_inscripcion,
         id_aprendiz: ins.id_aprendiz,
         nombre: `${ins.aprendiz.usuario.nombre} ${ins.aprendiz.usuario.apellido}`,
@@ -129,18 +133,30 @@ exports.crearFicha = async (req, res) => {
     }
 
     const cleanCodigo = codigo.trim();
+    const nombreCompleto = `${cleanCodigo} - ${nombre.trim()}`;
 
-    // Validar código de ficha duplicado
-    const existFicha = await prisma.curso.findUnique({
-      where: { codigo: cleanCodigo }
+    const existFicha = await prisma.curso.findFirst({
+      where: {
+        OR: [
+          { nombre: nombreCompleto },
+          { nombre: { startsWith: `${cleanCodigo} ` } }
+        ]
+      }
     });
     if (existFicha) {
       return res.status(409).json({ message: 'El número de ficha ya se encuentra registrado en el sistema.' });
     }
 
-    // Validar coherencia de fechas (fecha_fin > fecha_inicio)
     const inicio = fecha_inicio ? new Date(fecha_inicio) : new Date();
     const fin = fecha_fin ? new Date(fecha_fin) : new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
+
+    if (
+      isNaN(inicio.getTime()) || isNaN(fin.getTime()) ||
+      inicio.getFullYear() < 1900 || inicio.getFullYear() > 2100 ||
+      fin.getFullYear() < 1900 || fin.getFullYear() > 2100
+    ) {
+      return res.status(400).json({ message: 'Las fechas ingresadas deben tener un año válido (entre 1900 y 2100).' });
+    }
 
     if (fin <= inicio) {
       return res.status(400).json({ message: 'La fecha de finalización debe ser estrictamente posterior a la fecha de inicio.' });
@@ -149,8 +165,8 @@ exports.crearFicha = async (req, res) => {
     const ficha = await prisma.curso.create({
       data: {
         id_programa: Number(id_programa),
-        codigo: cleanCodigo,
-        nombre: nombre.trim(),
+        nombre: nombreCompleto,
+        descripcion: `Ficha de caracterización ${cleanCodigo}`,
         fecha_inicio: inicio,
         fecha_fin: fin,
         estado: 'ACTIVO'
@@ -180,8 +196,7 @@ exports.asignarInstructorAFicha = async (req, res) => {
       return res.status(400).json({ message: 'La ficha y el instructor son requeridos.' });
     }
 
-    // Validar si ya está asignado (evitar duplicados)
-    const asignacionPrevia = await prisma.cursoInstructor.findUnique({
+    const asignacionPrevia = await prisma.cursoInstructor.findFirst({
       where: {
         uk_curso_instructor: {
           id_curso: Number(id_curso),
@@ -197,8 +212,7 @@ exports.asignarInstructorAFicha = async (req, res) => {
     const asignacion = await prisma.cursoInstructor.create({
       data: {
         id_curso: Number(id_curso),
-        id_instructor: Number(id_instructor),
-        rol_docente: rol_docente || 'TITULAR'
+        id_instructor: Number(id_instructor)
       },
       include: {
         curso: true,
@@ -237,7 +251,6 @@ exports.matricularAprendizEnFicha = async (req, res) => {
       return res.status(400).json({ message: 'La ficha y el aprendiz son requeridos para la matrícula.' });
     }
 
-    // Validar cupos máximos (límite institucional: 35 aprendices por ambiente SENA)
     const conteoActual = await prisma.inscripcion.count({
       where: { id_curso: Number(id_curso), estado: 'ACTIVO' }
     });
@@ -247,8 +260,7 @@ exports.matricularAprendizEnFicha = async (req, res) => {
       return res.status(400).json({ message: `Cupo máximo de la ficha alcanzado (${CUPO_MAXIMO} aprendices).` });
     }
 
-    // Validar matrícula duplicada
-    const matriculaExistente = await prisma.inscripcion.findUnique({
+    const matriculaExistente = await prisma.inscripcion.findFirst({
       where: {
         uk_aprendiz_curso: {
           id_aprendiz: Number(id_aprendiz),

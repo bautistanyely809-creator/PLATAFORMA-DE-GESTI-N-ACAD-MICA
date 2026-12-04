@@ -421,6 +421,8 @@ export default function AcademicoModule({ currentUser }) {
                   <label className="block font-mono text-[10px] text-[#8a8380] uppercase mb-1">Fecha Inicio</label>
                   <input
                     type="date"
+                    min="2020-01-01"
+                    max="2100-12-31"
                     value={nuevaFicha.fecha_inicio}
                     onChange={(e) => setNuevaFicha({ ...nuevaFicha, fecha_inicio: e.target.value })}
                     className="w-full px-3 py-1.5 bg-[#101010] border border-[#3d3a39] rounded-[3px] text-xs text-[#eeeeee] focus:outline-none"
@@ -430,6 +432,8 @@ export default function AcademicoModule({ currentUser }) {
                   <label className="block font-mono text-[10px] text-[#8a8380] uppercase mb-1">Fecha Fin (Valida fin &gt; inicio)</label>
                   <input
                     type="date"
+                    min="2020-01-01"
+                    max="2100-12-31"
                     value={nuevaFicha.fecha_fin}
                     onChange={(e) => setNuevaFicha({ ...nuevaFicha, fecha_fin: e.target.value })}
                     className="w-full px-3 py-1.5 bg-[#101010] border border-[#3d3a39] rounded-[3px] text-xs text-[#eeeeee] focus:outline-none"

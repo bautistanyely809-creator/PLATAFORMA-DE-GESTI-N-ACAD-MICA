@@ -82,6 +82,10 @@ export default function Sidebar({
     }
   ];
 
+  const toggleGroup = (group) => {
+    setOpenGroups((prev) => ({ ...prev, [group]: !prev[group] }));
+  };
+
   const handleNavClick = (id) => {
     setActiveTab(id);
     if (setIsMobileOpen) setIsMobileOpen(false);
@@ -138,6 +142,7 @@ export default function Sidebar({
           </div>
 
           <button
+            type="button"
             onClick={() => setIsCollapsed(!isCollapsed)}
             className="hidden lg:flex p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
             title={isCollapsed ? 'Expandir menú' : 'Contraer menú'}

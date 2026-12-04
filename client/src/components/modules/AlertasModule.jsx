@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
+import { useToast } from '../ui/ToastContext';
 import { 
   AlertTriangle, 
   ShieldAlert, 
@@ -26,6 +27,7 @@ const PRIORIDADES = [
 ];
 
 export default function AlertasModule({ user }) {
+  const { addToast } = useToast();
   const [alertas, setAlertas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedPrioridad, setSelectedPrioridad] = useState('TODAS');
@@ -100,7 +102,7 @@ export default function AlertasModule({ user }) {
   const handleCambiarEstado = async (e) => {
     e.preventDefault();
     if (!statusForm.comentario.trim()) {
-      alert('Debe ingresar una observación o justificación');
+      addToast('Debe ingresar una observación o justificación', 'error');
       return;
     }
 

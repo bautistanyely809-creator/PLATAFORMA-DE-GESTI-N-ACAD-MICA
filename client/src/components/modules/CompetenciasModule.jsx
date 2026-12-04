@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
+import { useToast } from '../ui/ToastContext';
 import { 
   CheckCircle2, 
   Clock, 
@@ -17,6 +18,7 @@ import {
 } from 'lucide-react';
 
 export default function CompetenciasModule({ user }) {
+  const { addToast } = useToast();
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState(null);
   const [selectedSeguimiento, setSelectedSeguimiento] = useState(null);
@@ -83,7 +85,7 @@ export default function CompetenciasModule({ user }) {
 
     // HU-13: Observación pedagógica obligatoria si requiere refuerzo o no es aprobada
     if (evalForm.estado === 'REQUIERE_REFUERZO' && (!evalForm.observaciones || !evalForm.observaciones.trim())) {
-      alert('La observación pedagógica es obligatoria cuando la competencia requiere refuerzo.');
+      addToast('La observación pedagógica es obligatoria cuando la competencia requiere refuerzo.', 'error');
       return;
     }
 
@@ -99,7 +101,7 @@ export default function CompetenciasModule({ user }) {
       loadData();
       setTimeout(() => setStatusMsg(''), 4000);
     } catch (err) {
-      alert(err.message);
+      addToast(err.message, 'error');
     }
   };
 

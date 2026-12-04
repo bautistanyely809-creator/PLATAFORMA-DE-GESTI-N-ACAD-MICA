@@ -33,6 +33,7 @@ exports.getEvidenciasPorCurso = async (req, res) => {
           include: { competencia: { select: { codigo: true, nombre: true } } }
         },
         entregas: {
+          ...(filtrarPorEntrega ? { where: { estado } } : {}),
           include: {
             inscripcion: {
               include: { aprendiz: { include: { usuario: { select: { nombre: true, apellido: true } } } } }
