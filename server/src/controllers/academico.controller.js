@@ -150,6 +150,14 @@ exports.crearFicha = async (req, res) => {
     const inicio = fecha_inicio ? new Date(fecha_inicio) : new Date();
     const fin = fecha_fin ? new Date(fecha_fin) : new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
 
+    if (
+      isNaN(inicio.getTime()) || isNaN(fin.getTime()) ||
+      inicio.getFullYear() < 1900 || inicio.getFullYear() > 2100 ||
+      fin.getFullYear() < 1900 || fin.getFullYear() > 2100
+    ) {
+      return res.status(400).json({ message: 'Las fechas ingresadas deben tener un año válido (entre 1900 y 2100).' });
+    }
+
     if (fin <= inicio) {
       return res.status(400).json({ message: 'La fecha de finalización debe ser estrictamente posterior a la fecha de inicio.' });
     }
