@@ -3,7 +3,11 @@
  * Conectado directamente a los endpoints de Node.js + Express + Prisma + MySQL 8
  */
 
-const API_BASE = import.meta.env.VITE_API_URL || '/api';
+const API_BASE =
+  import.meta.env.VITE_API_URL ||
+  (typeof window !== 'undefined' && window.location.hostname.endsWith('onrender.com')
+    ? 'https://edunova-api-ogjr.onrender.com/api'
+    : '/api');
 
 export const API_ORIGIN = API_BASE.startsWith('http') ? new URL(API_BASE).origin : '';
 export const resolveFileUrl = (url) => {

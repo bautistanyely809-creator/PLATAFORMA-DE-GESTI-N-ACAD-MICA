@@ -35,7 +35,7 @@ services:
     staticPublishPath: dist
     envVars:
       - key: VITE_API_URL
-        value: https://edunova-api-oqir.onrender.com/api
+        value: https://edunova-api-ogjr.onrender.com/api
     routes:
       - type: rewrite
         source: /*
