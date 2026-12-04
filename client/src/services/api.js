@@ -6,7 +6,7 @@
 const rawApiUrl = import.meta.env.VITE_API_URL || '/api';
 const API_BASE = rawApiUrl.startsWith('http') || rawApiUrl.startsWith('/')
   ? rawApiUrl
-  : `https://${rawApiUrl}/api`;
+  : '/api';
 
 export const API_ORIGIN = API_BASE.startsWith('http') ? new URL(API_BASE).origin : '';
 export const resolveFileUrl = (url) => {

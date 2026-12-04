@@ -131,6 +131,16 @@ app.post('/api/jobs/reporte-academico', (req, res) => {
   });
 });
 
+// Servir frontend compilado (client/dist) en producción (Render unificado)
+const clientDist = path.join(__dirname, '../../client/dist');
+if (fs.existsSync(clientDist)) {
+  app.use(express.static(clientDist));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) return next();
+    res.sendFile(path.join(clientDist, 'index.html'));
+  });
+}
+
 // Manejo de errores global con formato seguro
 app.use((err, req, res, next) => {
   console.error('[Error no controlado]:', err);
