@@ -12,7 +12,6 @@ import {
   Home
 } from 'lucide-react';
 import { useDebounce } from '../hooks/useDebounce';
-import { ThemeToggle } from './ui/SharedUI';
 import PerfilModal from './PerfilModal';
 import { RoleAvatar, RoleBadge } from './RoleBadge';
 import { api } from '../services/api';
@@ -242,11 +241,9 @@ export default function Header({ user, activeTab = 'dashboard', onLogout, onTogg
                   onClick={() => setShowNotifications(false)}
                   className="text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 >
-                  Abrir Centro de Notificaciones
+                  Cerrar
                 </button>
               </div>
-            )}
-          </div>
 
               <div className="space-y-1.5 max-h-72 overflow-y-auto">
                 {notifications.length === 0 ? (
@@ -288,7 +285,6 @@ export default function Header({ user, activeTab = 'dashboard', onLogout, onTogg
         {/* Perfil de Usuario */}
         <div className="flex items-center gap-2 pl-2 border-l border-[var(--border-subtle)]">
           <button
-            type="button"
             onClick={() => setShowPerfilModal(true)}
             title="Configuración de perfil"
             className="flex items-center gap-2.5 hover:opacity-90 transition-opacity"
@@ -303,7 +299,6 @@ export default function Header({ user, activeTab = 'dashboard', onLogout, onTogg
           </button>
 
           <button
-            type="button"
             onClick={onLogout}
             title="Cerrar sesión"
             aria-label="Cerrar sesión"
@@ -318,7 +313,9 @@ export default function Header({ user, activeTab = 'dashboard', onLogout, onTogg
         <PerfilModal
           user={user}
           onClose={() => setShowPerfilModal(false)}
-          onUserUpdated={onUserUpdated}
+          onUserUpdated={(u) => {
+            if (onUserUpdated) onUserUpdated(u);
+          }}
         />
       )}
     </header>
