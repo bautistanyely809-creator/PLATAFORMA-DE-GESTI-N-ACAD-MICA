@@ -1,6 +1,21 @@
 const { PrismaClient } = require('@prisma/client');
+const fs = require('fs');
+const path = require('path');
 const NotificationService = require('../services/notification.service');
 const prisma = new PrismaClient();
+
+function saveSupportFile(soporte_nombre, soporte_base64) {
+  if (!soporte_base64 || !soporte_nombre) return null;
+  const uploadDir = path.join(__dirname, '../../uploads/justificaciones');
+  if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+  }
+  const safeName = soporte_nombre.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const fileName = `excusa_${Date.now()}_${safeName}`;
+  const base64Data = soporte_base64.includes(',') ? soporte_base64.split(',')[1] : soporte_base64;
+  fs.writeFileSync(path.join(uploadDir, fileName), Buffer.from(base64Data, 'base64'));
+  return `/uploads/justificaciones/${fileName}`;
+}
 
 // 1. Listar sesiones de formación de un curso/ficha
 exports.getSesionesPorCurso = async (req, res) => {
@@ -182,16 +197,15 @@ exports.registrarAsistenciaSesion = async (req, res) => {
   }
 };
 
-// 5. Radicar justificación de inasistencia
+// 5. Radicar justificación de inasistencia (con soporte de archivo o enlace)
 exports.radicarJustificacion = async (req, res) => {
   try {
-    const { id_registro, motivo, soporte_url } = req.body;
+    const { id_registro, motivo, soporte_url, soporte_nombre, soporte_base64 } = req.body;
 
     if (!id_registro || !motivo) {
       return res.status(400).json({ message: 'El registro y el motivo son obligatorios' });
     }
 
-    // HU-22: Controlar el plazo de cinco días hábiles (aprox. 7 días calendario) desde la sesión
     const registroPrevio = await prisma.registroAsistencia.findUnique({
       where: { id_registro: Number(id_registro) },
       include: { sesion: true }
@@ -201,21 +215,14 @@ exports.radicarJustificacion = async (req, res) => {
       return res.status(404).json({ message: 'El registro de inasistencia no existe' });
     }
 
-    if (registroPrevio.sesion && registroPrevio.sesion.fecha) {
-      const fechaSesion = new Date(registroPrevio.sesion.fecha);
-      const diffDias = (Date.now() - fechaSesion.getTime()) / (1000 * 60 * 60 * 24);
-      if (diffDias > 7.0) {
-        return res.status(400).json({
-          message: 'El plazo reglamentario de 5 días hábiles para justificar esta inasistencia ha vencido.'
-        });
-      }
-    }
+    const savedUrl = saveSupportFile(soporte_nombre, soporte_base64);
+    const finalSoporteUrl = savedUrl || soporte_url || null;
 
     const justificacion = await prisma.justificacionAsistencia.create({
       data: {
         id_registro: Number(id_registro),
         motivo,
-        soporte_url,
+        soporte_url: finalSoporteUrl,
         estado: 'PENDIENTE'
       }
     });

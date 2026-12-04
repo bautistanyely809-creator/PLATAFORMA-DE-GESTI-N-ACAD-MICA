@@ -38,7 +38,9 @@ export default function AsistenciaModule({ user }) {
 
   const [justificarForm, setJustificarForm] = useState({
     motivo: '',
-    soporte_url: ''
+    soporte_url: '',
+    soporte_nombre: '',
+    soporte_base64: ''
   });
 
   const loadData = async () => {
@@ -120,17 +122,37 @@ export default function AsistenciaModule({ user }) {
     }
   };
 
+  const handleSoporteFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      addToast('El documento supera el límite de 10 MB.', 'error');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setJustificarForm(prev => ({
+        ...prev,
+        soporte_nombre: file.name,
+        soporte_base64: reader.result
+      }));
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleJustificar = async (e) => {
     e.preventDefault();
     try {
       await api.asistencia.justificar({
         id_registro: selectedRegistroId,
         motivo: justificarForm.motivo,
-        soporte_url: justificarForm.soporte_url
+        soporte_url: justificarForm.soporte_url,
+        soporte_nombre: justificarForm.soporte_nombre,
+        soporte_base64: justificarForm.soporte_base64
       });
       setStatusMsg('✅ Justificación médica o laboral radicada exitosamente.');
       setJustificarModal(false);
-      setJustificarForm({ motivo: '', soporte_url: '' });
+      setJustificarForm({ motivo: '', soporte_url: '', soporte_nombre: '', soporte_base64: '' });
       loadPlanilla(selectedSesionId);
       loadData();
       setTimeout(() => setStatusMsg(''), 4000);
@@ -305,7 +327,19 @@ export default function AsistenciaModule({ user }) {
                     </td>
                     <td className="p-3">
                       {p.justificacion ? (
-                        <span className="text-[10px] text-[#a0ca92]">✓ Radicada ({p.justificacion.estado})</span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] text-[#a0ca92]">✓ Radicada ({p.justificacion.estado})</span>
+                          {p.justificacion.soporte_url && (
+                            <a
+                              href={p.justificacion.soporte_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-[10px] text-[var(--brand-primary)] underline"
+                            >
+                              Ver Documento
+                            </a>
+                          )}
+                        </div>
                       ) : p.estado === 'AUSENTE' && p.id_registro ? (
                         <button
                           onClick={() => { setSelectedRegistroId(p.id_registro); setJustificarModal(true); }}
@@ -462,7 +496,20 @@ export default function AsistenciaModule({ user }) {
               </div>
 
               <div>
-                <label className="block text-[#8c8682] mb-1">Enlace o Soporte Digital:</label>
+                <label className="block text-[#8c8682] mb-1">Adjuntar Documento / Certificado (PDF, DOCX, Imagen - Máx 10MB):</label>
+                <input
+                  type="file"
+                  accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp"
+                  onChange={handleSoporteFileChange}
+                  className="w-full bg-[#101010] border border-[#3d3a39] rounded-[3px] p-2 text-[#eeeeee]"
+                />
+                {justificarForm.soporte_nombre && (
+                  <p className="text-[11px] text-[#a0ca92] mt-1">📎 Adjunto: {justificarForm.soporte_nombre}</p>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-[#8c8682] mb-1">O Enlace Externo de Soporte (Opcional):</label>
                 <input
                   type="text"
                   placeholder="URL del certificado médico o constancia..."
