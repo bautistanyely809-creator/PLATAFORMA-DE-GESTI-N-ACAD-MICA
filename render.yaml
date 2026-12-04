@@ -1,3 +1,9 @@
+databases:
+  - name: edunova-db
+    plan: free
+    databaseName: edunova_db
+    user: edunova_user
+
 services:
   - type: web
     name: edunova-api
@@ -6,7 +12,7 @@ services:
     branch: DEV
     rootDir: server
     buildCommand: npm install && npx prisma generate
-    startCommand: npm start
+    startCommand: npx prisma db push --accept-data-loss && node src/database/seed.js && npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
@@ -16,7 +22,9 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: edunova-db
+          property: connectionString
 
   - type: web
     name: edunova-web

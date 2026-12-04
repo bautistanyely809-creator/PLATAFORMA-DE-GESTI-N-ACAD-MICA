@@ -2,7 +2,7 @@
 // Database: MySQL 8 (High Performance Configuration)
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 

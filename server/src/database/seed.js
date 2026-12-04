@@ -4,6 +4,12 @@ const bcrypt = require('bcryptjs');
 const prisma = new PrismaClient();
 
 async function main() {
+  const existingUsers = await prisma.usuario.count();
+  if (existingUsers > 0 && process.env.FORCE_SEED !== 'true') {
+    console.log('✅ Base de datos ya poblada. Omitiendo seed inicial.');
+    return;
+  }
+
   console.log('🌱 Iniciando carga de datos reales para EDUNOVA Academic Management...');
 
   // Limpieza previa opcional o verificación

@@ -15,9 +15,9 @@ exports.getUsuarios = async (req, res) => {
     if (estado) where.estado = estado;
     if (busqueda) {
       where.OR = [
-        { nombre: { contains: busqueda } },
-        { apellido: { contains: busqueda } },
-        { correo: { contains: busqueda } }
+        { nombre: { contains: busqueda, mode: 'insensitive' } },
+        { apellido: { contains: busqueda, mode: 'insensitive' } },
+        { correo: { contains: busqueda, mode: 'insensitive' } }
       ];
     }
 
