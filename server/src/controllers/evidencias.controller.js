@@ -9,7 +9,16 @@ exports.getEvidenciasPorCurso = async (req, res) => {
     const { estado } = req.query;
 
     const where = { id_curso: Number(id_curso) };
-    if (estado) where.estado = estado;
+    if (estado) {
+      if (['ENTREGADA', 'APROBADA', 'REQUIERE_CORRECCION'].includes(estado)) {
+        where.OR = [
+          { estado },
+          { entregas: { some: { estado } } }
+        ];
+      } else {
+        where.estado = estado;
+      }
+    }
 
     const evidencias = await prisma.evidencia.findMany({
       where,
