@@ -8,9 +8,10 @@ exports.getEvidenciasPorCurso = async (req, res) => {
     const { id_curso } = req.params;
     const { estado } = req.query;
 
+    const filtrarPorEntrega = ['ENTREGADA', 'APROBADA', 'REQUIERE_CORRECCION'].includes(estado);
     const where = { id_curso: Number(id_curso) };
     if (estado) {
-      if (['ENTREGADA', 'APROBADA', 'REQUIERE_CORRECCION'].includes(estado)) {
+      if (filtrarPorEntrega) {
         where.OR = [
           { estado },
           { entregas: { some: { estado } } }
@@ -27,6 +28,7 @@ exports.getEvidenciasPorCurso = async (req, res) => {
           include: { competencia: { select: { codigo: true, nombre: true } } }
         },
         entregas: {
+          ...(filtrarPorEntrega ? { where: { estado } } : {}),
           include: {
             inscripcion: {
               include: { aprendiz: { include: { usuario: { select: { nombre: true, apellido: true } } } } }
