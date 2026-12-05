@@ -118,6 +118,14 @@ exports.registro = async (req, res) => {
 
     const cleanEmail = correo.trim().toLowerCase();
 
+    // Determinar rol según dominio del correo institucional
+    let rolAsignado = 'APRENDIZ';
+    if (cleanEmail.endsWith('@instructor.edunova.edu.co')) {
+      rolAsignado = 'INSTRUCTOR';
+    } else if (cleanEmail.endsWith('@admin.edunova.edu.co')) {
+      rolAsignado = 'ADMIN';
+    }
+
     // Validación de correo duplicado
     const existingEmail = await prisma.usuario.findUnique({
       where: { correo: cleanEmail }
@@ -126,18 +134,20 @@ exports.registro = async (req, res) => {
       return res.status(409).json({ message: 'Ya existe una cuenta registrada con este correo electrónico.' });
     }
 
-    // Validación de documento duplicado
-    const existingDoc = await prisma.aprendiz.findUnique({
-      where: { documento: documento.trim() }
-    });
-    if (existingDoc) {
-      return res.status(409).json({ message: 'Ya existe un aprendiz registrado con este número de documento.' });
+    // Validación de documento duplicado (solo aplica para aprendices)
+    if (rolAsignado === 'APRENDIZ') {
+      const existingDoc = await prisma.aprendiz.findUnique({
+        where: { documento: documento.trim() }
+      });
+      if (existingDoc) {
+        return res.status(409).json({ message: 'Ya existe un aprendiz registrado con este número de documento.' });
+      }
     }
 
     // Cifrado Bcrypt
     const password_hash = await bcrypt.hash(password, 10);
 
-    // Creación atómica del usuario y registro en tabla APRENDIZ
+    // Creación atómica del usuario y su perfil según rol
     const result = await prisma.$transaction(async (tx) => {
       const nuevoUsuario = await tx.usuario.create({
         data: {
@@ -145,20 +155,33 @@ exports.registro = async (req, res) => {
           apellido: apellido.trim(),
           correo: cleanEmail,
           password_hash,
-          rol: 'APRENDIZ',
+          rol: rolAsignado,
           estado: 'ACTIVO'
         }
       });
 
-      const nuevoAprendiz = await tx.aprendiz.create({
-        data: {
-          id_usuario: nuevoUsuario.id_usuario,
-          documento: documento.trim(),
-          telefono: telefono ? telefono.trim() : null
-        }
-      });
+      let nuevoAprendiz = null;
+      let nuevoInstructor = null;
 
-      return { nuevoUsuario, nuevoAprendiz };
+      if (rolAsignado === 'APRENDIZ') {
+        nuevoAprendiz = await tx.aprendiz.create({
+          data: {
+            id_usuario: nuevoUsuario.id_usuario,
+            documento: documento.trim(),
+            telefono: telefono ? telefono.trim() : null
+          }
+        });
+      } else if (rolAsignado === 'INSTRUCTOR') {
+        nuevoInstructor = await tx.instructor.create({
+          data: {
+            id_usuario: nuevoUsuario.id_usuario,
+            especialidad: 'Formación Profesional Integral',
+            telefono: telefono ? telefono.trim() : null
+          }
+        });
+      }
+
+      return { nuevoUsuario, nuevoAprendiz, nuevoInstructor };
     });
 
     const token = jwt.sign(
@@ -166,15 +189,16 @@ exports.registro = async (req, res) => {
         id_usuario: result.nuevoUsuario.id_usuario,
         nombre: `${result.nuevoUsuario.nombre} ${result.nuevoUsuario.apellido}`,
         correo: result.nuevoUsuario.correo,
-        rol: 'APRENDIZ',
-        id_aprendiz: result.nuevoAprendiz.id_aprendiz
+        rol: rolAsignado,
+        id_aprendiz: result.nuevoAprendiz ? result.nuevoAprendiz.id_aprendiz : null,
+        id_instructor: result.nuevoInstructor ? result.nuevoInstructor.id_instructor : null
       },
       JWT_SECRET,
       { expiresIn: JWT_EXPIRES_IN }
     );
 
     res.status(201).json({
-      message: 'Cuenta de aprendiz registrada exitosamente en EDUNOVA.',
+      message: `Cuenta de ${rolAsignado} registrada exitosamente en EDUNOVA.`,
       token,
       user: {
         id: result.nuevoUsuario.id_usuario,
@@ -182,9 +206,9 @@ exports.registro = async (req, res) => {
         nombre: result.nuevoUsuario.nombre,
         apellido: result.nuevoUsuario.apellido,
         correo: result.nuevoUsuario.correo,
-        rol: 'APRENDIZ',
-        documento: result.nuevoAprendiz.documento,
-        telefono: result.nuevoAprendiz.telefono
+        rol: rolAsignado,
+        documento: result.nuevoAprendiz ? result.nuevoAprendiz.documento : documento.trim(),
+        telefono: result.nuevoAprendiz ? result.nuevoAprendiz.telefono : (result.nuevoInstructor ? result.nuevoInstructor.telefono : telefono || null)
       }
     });
   } catch (error) {
