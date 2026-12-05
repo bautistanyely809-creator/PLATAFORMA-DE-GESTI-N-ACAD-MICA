@@ -329,33 +329,6 @@ export default function Auth({ onLoginSuccess }) {
                   <ArrowRight size={16} />
                 </button>
               </form>
-
-              <div className="pt-3 border-t border-[var(--border-color)] flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="text-[var(--text-secondary)]">Cuentas de prueba:</span>
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => { setLoginEmail('anyely.valeria@edunova.edu.co'); setLoginPassword('edunova2026'); setErrorMsg(''); }}
-                    className="font-semibold text-[var(--color-primary)] hover:underline"
-                  >
-                    Aprendiz
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => { setLoginEmail('carlos.mendoza@instructor.edunova.edu.co'); setLoginPassword('edunova2026'); setErrorMsg(''); }}
-                    className="font-semibold text-[var(--color-primary)] hover:underline"
-                  >
-                    Instructor
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => { setLoginEmail('admin@edunova.edu.co'); setLoginPassword('edunova2026'); setErrorMsg(''); }}
-                    className="font-semibold text-[var(--color-primary)] hover:underline"
-                  >
-                    Admin
-                  </button>
-                </div>
-              </div>
             </>
           )}
 
