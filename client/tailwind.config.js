@@ -7,6 +7,11 @@ export default {
   ],
   theme: {
     extend: {
+      screens: {
+        'xs': '380px',
+        '3xl': '1920px',
+        '4xl': '2560px',
+      },
       colors: {
         brand: {
           primary: 'var(--brand-primary)',

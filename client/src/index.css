@@ -79,6 +79,26 @@
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family: 'Inter', 'Manrope', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    font-size: 16px;
+  }
+
+  @media (max-width: 639px) {
+    html {
+      font-size: 15px;
+    }
+  }
+
+  @media (min-width: 1920px) {
+    html {
+      font-size: 18px;
+    }
+  }
+
+  @media (min-width: 2560px) {
+    html {
+      font-size: 20px;
+    }
   }
 
   body {
@@ -91,6 +111,7 @@
     background-attachment: fixed;
     color: var(--text-primary);
     min-height: 100vh;
+    overflow-x: hidden;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
 

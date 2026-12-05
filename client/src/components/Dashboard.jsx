@@ -344,7 +344,7 @@ export default function Dashboard({ currentUser, onLogout }) {
           onNavigate={setActiveTab}
         />
 
-        <main className="p-4 sm:p-6 lg:p-8 flex-1">
+        <main className="p-3 sm:p-6 lg:p-8 3xl:p-10 flex-1 w-full">
           {activeTab === 'dashboard' && (
             user.rol === 'APRENDIZ' ? (
               <ApprenticeDashboard user={user} onNavigate={setActiveTab} />

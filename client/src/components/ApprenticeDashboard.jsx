@@ -65,7 +65,7 @@ export default function ApprenticeDashboard({ user, onNavigate }) {
     .slice(0, 4);
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto animate-fadeIn">
+    <div className="space-y-6 max-w-7xl 3xl:max-w-[1720px] mx-auto animate-fadeIn">
       {/* Encabezado de Bienvenida Personalizado */}
       <div className="edu-card p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-2 max-w-2xl">
