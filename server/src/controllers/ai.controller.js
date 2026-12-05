@@ -192,6 +192,9 @@ function sintetizarRespuestaIA(pregunta, contexto) {
 
   // CASO 1: APRENDIZ
   if (contexto.rol === 'APRENDIZ') {
+    if (contexto.error || !contexto.estadisticas) {
+      return `Hola ${nombre}. Tu cuenta de aprendiz está activa en EDUNOVA, pero aún no registras una matrícula en ninguna ficha de formación.\n\n📌 Solicita a un Administrador o Coordinador Académico tu vinculación a una ficha (por ejemplo, ADSO 3413988) en **Programas y Fichas** para comenzar a ver tus competencias, evidencias, notas y asistencia en tiempo real.`;
+    }
     if (p.includes('competencia') || p.includes('pendiente')) {
       const pends = contexto.competenciasPendientes;
       if (pends && pends.length > 0) {
@@ -253,6 +256,9 @@ function sintetizarRespuestaIA(pregunta, contexto) {
 
   // CASO 2: INSTRUCTOR
   if (contexto.rol === 'INSTRUCTOR') {
+    if (contexto.error || !contexto.fichasAsignadas) {
+      return `Hola Instructor ${nombre}. Tu perfil docente está activo en EDUNOVA, pero aún no tienes fichas de formación asignadas.\n\n📌 Un Administrador puede vincularte a una ficha desde **Programas y Fichas → Asignación Docente** para habilitar tus análisis grupales.`;
+    }
     if (p.includes('seguimiento') || p.includes('riesgo') || p.includes('dificultad') || p.includes('grupo') || p.includes('ficha')) {
       let resp = `Estimado instructor ${nombre}. Reporte analítico de tus fichas asignadas:\n\n`;
       contexto.fichasAsignadas.forEach(f => {
