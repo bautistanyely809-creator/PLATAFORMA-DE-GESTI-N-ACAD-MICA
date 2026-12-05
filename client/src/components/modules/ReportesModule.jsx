@@ -23,6 +23,10 @@ export default function ReportesModule({ user }) {
   const [reporteAprendiz, setReporteAprendiz] = useState(null);
   const [reporteFicha, setReporteFicha] = useState(null);
   const [tipoReporte, setTipoReporte] = useState(user.rol === 'APRENDIZ' ? 'aprendiz' : 'ficha');
+  const [programasLista, setProgramasLista] = useState([]);
+  const [fichasLista, setFichasLista] = useState([]);
+  const [selectedPrograma, setSelectedPrograma] = useState('all');
+  const [selectedFicha, setSelectedFicha] = useState('all');
   const [aprendicesLista, setAprendicesLista] = useState([]);
   const [instructorReportes, setInstructorReportes] = useState([]);
   const [editingRepId, setEditingRepId] = useState(null);
@@ -37,20 +41,35 @@ export default function ReportesModule({ user }) {
     tipo: 'MANUAL'
   });
 
-  const loadData = async () => {
+  const nombreSolicitante = `${user?.nombre || ''} ${user?.apellido || ''}`.trim() || 'Usuario EDUNOVA';
+
+  const loadData = async (cursoFiltro = selectedFicha, programaFiltro = selectedPrograma) => {
     try {
       setLoading(true);
       const [apRes, fichaRes, repsRes] = await Promise.all([
-        api.reportes.getReporteAprendiz(1),
-        api.reportes.getReporteFicha(1),
+        api.reportes.getReporteAprendiz('me', {
+          id_usuario: user?.id_usuario || user?.id || 3,
+          solicitante: nombreSolicitante
+        }),
+        api.reportes.getReporteFicha(cursoFiltro, {
+          id_programa: programaFiltro,
+          solicitante: nombreSolicitante
+        }),
         api.reportes.getInstructorReportes().catch(() => [])
       ]);
       setReporteAprendiz(apRes);
       setReporteFicha(fichaRes);
       setInstructorReportes(Array.isArray(repsRes) ? repsRes : []);
+
       if (user.rol !== 'APRENDIZ') {
-        const aps = await api.perfil360.getAprendicesFicha(1).catch(() => []);
+        const [aps, progs, fchs] = await Promise.all([
+          api.perfil360.getAprendicesFicha(1).catch(() => []),
+          api.academico.getProgramas().catch(() => []),
+          api.academico.getFichas().catch(() => [])
+        ]);
         setAprendicesLista(Array.isArray(aps) ? aps : []);
+        setProgramasLista(Array.isArray(progs) ? progs : []);
+        setFichasLista(Array.isArray(fchs) ? fchs : []);
       }
     } catch (err) {
       console.error(err);
@@ -102,11 +121,18 @@ export default function ReportesModule({ user }) {
   };
 
   useEffect(() => {
-    loadData();
-  }, []);
+    loadData(selectedFicha, selectedPrograma);
+  }, [selectedFicha, selectedPrograma]);
 
   const handleDescargarExcel = () => {
-    window.open(api.reportes.descargarExcelUrl(1), '_blank');
+    window.open(
+      api.reportes.descargarExcelUrl({
+        id_curso: selectedFicha,
+        id_programa: selectedPrograma,
+        solicitante: nombreSolicitante
+      }),
+      '_blank'
+    );
   };
 
   const handleImprimirPDF = () => {
@@ -162,28 +188,67 @@ export default function ReportesModule({ user }) {
         </div>
       </div>
 
-      {/* Selector de Pestaña de Reporte (No imprimible) */}
-      <div className="flex gap-2 print:hidden font-mono text-xs">
-        <button
-          onClick={() => setTipoReporte('aprendiz')}
-          className={`px-3 py-1.5 rounded-[3px] border transition-colors ${
-            tipoReporte === 'aprendiz' 
-              ? 'bg-[#1d1a18] text-[#ee6018] border-[#ee6018]' 
-              : 'bg-[#101010] text-[#8c8682] border-[#3d3a39]'
-          }`}
-        >
-          Expediente Individual (Aprendiz)
-        </button>
-        <button
-          onClick={() => setTipoReporte('ficha')}
-          className={`px-3 py-1.5 rounded-[3px] border transition-colors ${
-            tipoReporte === 'ficha' 
-              ? 'bg-[#1d1a18] text-[#ee6018] border-[#ee6018]' 
-              : 'bg-[#101010] text-[#8c8682] border-[#3d3a39]'
-          }`}
-        >
-          Dossier Consolidado (Ficha ADSO)
-        </button>
+      {/* Selector de Pestaña y Filtros por Tecnólogo / Ficha (No imprimible) */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 print:hidden font-mono text-xs">
+        <div className="flex gap-2">
+          <button
+            onClick={() => setTipoReporte('aprendiz')}
+            className={`px-3 py-1.5 rounded-[3px] border transition-colors ${
+              tipoReporte === 'aprendiz' 
+                ? 'bg-[#1d1a18] text-[#ee6018] border-[#ee6018]' 
+                : 'bg-[#101010] text-[#8c8682] border-[#3d3a39]'
+            }`}
+          >
+            Expediente Individual (Aprendiz)
+          </button>
+          <button
+            onClick={() => setTipoReporte('ficha')}
+            className={`px-3 py-1.5 rounded-[3px] border transition-colors ${
+              tipoReporte === 'ficha' 
+                ? 'bg-[#1d1a18] text-[#ee6018] border-[#ee6018]' 
+                : 'bg-[#101010] text-[#8c8682] border-[#3d3a39]'
+            }`}
+          >
+            Dossier Consolidado (Ficha / Tecnólogo)
+          </button>
+        </div>
+
+        {user.rol !== 'APRENDIZ' && tipoReporte === 'ficha' && (
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={selectedPrograma}
+              onChange={(e) => {
+                setSelectedPrograma(e.target.value);
+                setSelectedFicha('all');
+              }}
+              aria-label="Filtrar por programa o tecnólogo"
+              className="bg-[#1d1a18] border border-[#3d3a39] rounded-[3px] px-3 py-1.5 text-xs text-[#eeeeee]"
+            >
+              <option value="all">Todos los Tecnólogos / Programas</option>
+              {programasLista.map((p) => (
+                <option key={p.id_programa} value={p.id_programa}>
+                  {p.codigo} - {p.nombre}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={selectedFicha}
+              onChange={(e) => setSelectedFicha(e.target.value)}
+              aria-label="Filtrar por ficha"
+              className="bg-[#1d1a18] border border-[#3d3a39] rounded-[3px] px-3 py-1.5 text-xs text-[#eeeeee]"
+            >
+              <option value="all">Todas las Fichas</option>
+              {fichasLista
+                .filter((f) => selectedPrograma === 'all' || String(f.programa?.id_programa) === String(selectedPrograma))
+                .map((f) => (
+                  <option key={f.id_curso} value={f.id_curso}>
+                    {f.nombre}
+                  </option>
+                ))}
+            </select>
+          </div>
+        )}
       </div>
 
       {/* Sección: Emitir Reporte Individual al Estudiante (Instructor / Admin) */}
@@ -362,8 +427,9 @@ export default function ReportesModule({ user }) {
           </div>
 
           <div className="text-right font-mono text-xs text-[#4d4947] shrink-0">
-            <span className="block font-bold text-[#101010]">EDUNOVA SYSTEM v2.2</span>
-            <span>Emisión: {new Date().toLocaleDateString()}</span>
+            <span className="block font-bold text-[#101010]">EDUNOVA SYSTEM v3.0</span>
+            <span>Generado por: <strong className="text-[#101010]">{nombreSolicitante}</strong></span>
+            <span className="block">Emisión: {new Date().toLocaleDateString()}</span>
             <span className="block text-[10px] text-[#8c8682]">Firma Digital: VERIFIED // SHA-256</span>
           </div>
         </div>
@@ -510,7 +576,8 @@ export default function ReportesModule({ user }) {
                   <tr>
                     <th className="p-2.5">Documento</th>
                     <th className="p-2.5">Aprendiz</th>
-                    <th className="p-2.5">Competencias Acreditadas</th>
+                    <th className="p-2.5">Ficha / Tecnólogo</th>
+                    <th className="p-2.5">Competencias</th>
                     <th className="p-2.5">% Avance</th>
                     <th className="p-2.5">% Asistencia</th>
                     <th className="p-2.5">Refuerzos</th>
@@ -522,6 +589,10 @@ export default function ReportesModule({ user }) {
                     <tr key={idx}>
                       <td className="p-2.5 font-mono">{ap.documento}</td>
                       <td className="p-2.5 font-medium">{ap.nombre}</td>
+                      <td className="p-2.5 text-[11px] text-[#4d4947]">
+                        <span className="font-semibold block">{ap.ficha}</span>
+                        <span className="text-[10px] text-[#8c8682]">{ap.programa}</span>
+                      </td>
                       <td className="p-2.5 font-mono">{ap.competenciasAprobadas}</td>
                       <td className="p-2.5 font-mono font-bold">{ap.porcentajeCompetencias}%</td>
                       <td className="p-2.5 font-mono font-bold">{ap.porcentajeAsistencia}%</td>
@@ -547,8 +618,8 @@ export default function ReportesModule({ user }) {
         {/* Pie de Firma Institucional */}
         <div className="pt-12 mt-8 border-t border-[#e0e0e0] flex justify-between items-end text-xs font-mono text-[#4d4947]">
           <div className="border-t border-[#101010] w-64 pt-2 text-center">
-            <span className="block font-bold text-[#101010]">CARLOS MENDOZA</span>
-            <span>Instructor Titular · ADSO</span>
+            <span className="block font-bold text-[#101010] uppercase">{nombreSolicitante}</span>
+            <span>{user?.rol === 'APRENDIZ' ? 'Aprendiz Titular' : user?.rol === 'INSTRUCTOR' ? 'Instructor Titular' : 'Administrador Académico'}</span>
           </div>
 
           <div className="border-t border-[#101010] w-64 pt-2 text-center">

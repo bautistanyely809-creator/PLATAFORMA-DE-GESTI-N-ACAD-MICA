@@ -168,9 +168,18 @@ export const api = {
   // MÓDULO 5: CENTRO DE REPORTES PDF Y EXCEL
   // =========================================================================
   reportes: {
-    getReporteAprendiz: (id_inscripcion = 1) => request(`/reportes/aprendiz/${id_inscripcion}`),
-    getReporteFicha: (id_curso = 1) => request(`/reportes/ficha/${id_curso}`),
-    descargarExcelUrl: (id_curso = 1) => `${API_BASE}/reportes/exportar/excel?id_curso=${id_curso}`,
+    getReporteAprendiz: (id_inscripcion = 'me', params = {}) => {
+      const qs = new URLSearchParams(params).toString();
+      return request(`/reportes/aprendiz/${id_inscripcion}${qs ? `?${qs}` : ''}`);
+    },
+    getReporteFicha: (id_curso = 'all', params = {}) => {
+      const qs = new URLSearchParams(params).toString();
+      return request(`/reportes/ficha/${id_curso}${qs ? `?${qs}` : ''}`);
+    },
+    descargarExcelUrl: (params = {}) => {
+      const qs = new URLSearchParams(params).toString();
+      return `${API_BASE}/reportes/exportar/excel${qs ? `?${qs}` : ''}`;
+    },
     getInstructorReportes: (id_aprendiz = '') => request(`/reportes/instructor-reportes${id_aprendiz ? `?id_aprendiz=${id_aprendiz}` : ''}`),
     crearInstructorReporte: (data) => request('/reportes/instructor-reportes', { method: 'POST', body: data }),
     actualizarInstructorReporte: (id, data) => request(`/reportes/instructor-reportes/${id}`, { method: 'PUT', body: data }),
