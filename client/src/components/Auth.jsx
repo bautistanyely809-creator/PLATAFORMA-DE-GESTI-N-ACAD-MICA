@@ -342,7 +342,7 @@ export default function Auth({ onLoginSuccess }) {
                   </button>
                   <button
                     type="button"
-                    onClick={() => { setLoginEmail('carlos.mendoza@edunova.edu.co'); setLoginPassword('edunova2026'); setErrorMsg(''); }}
+                    onClick={() => { setLoginEmail('carlos.mendoza@instructor.edunova.edu.co'); setLoginPassword('edunova2026'); setErrorMsg(''); }}
                     className="font-semibold text-[var(--color-primary)] hover:underline"
                   >
                     Instructor

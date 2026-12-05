@@ -46,7 +46,7 @@ async function run() {
   });
   const instLogin = await req('/auth/login', {
     method: 'POST',
-    body: JSON.stringify({ correo: 'carlos.mendoza@edunova.edu.co', password: 'edunova2026' })
+    body: JSON.stringify({ correo: 'carlos.mendoza@instructor.edunova.edu.co', password: 'edunova2026' })
   });
   const aprLogin = await req('/auth/login', {
     method: 'POST',

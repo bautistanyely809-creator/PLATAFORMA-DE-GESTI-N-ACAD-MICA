@@ -52,7 +52,7 @@ async function runFunctionalityTests() {
     const instRes = await fetch(`${BASE_URL}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ correo: 'carlos.mendoza@edunova.edu.co', password: 'edunova2026' })
+      body: JSON.stringify({ correo: 'carlos.mendoza@instructor.edunova.edu.co', password: 'edunova2026' })
     });
     const instData = await instRes.json();
     instToken = instData.token;
