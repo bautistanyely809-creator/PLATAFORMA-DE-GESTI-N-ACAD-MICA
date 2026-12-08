@@ -63,8 +63,10 @@ export default function EvidenciasModule({ user }) {
       try {
         const res = await api.evidencias.previewArchivo(url);
         setPreviewData(res);
-      } catch (err) {
-        setPreviewError(err.message || 'No se pudo cargar la vista previa del documento.');
+      } catch (_) {
+        // Fallback silencioso a tarjeta de descarga/apertura sin mostrar Error 404
+        setPreviewData(null);
+        setPreviewError('');
       } finally {
         setPreviewLoading(false);
       }
