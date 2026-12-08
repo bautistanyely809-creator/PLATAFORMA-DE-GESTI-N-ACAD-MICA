@@ -14,16 +14,21 @@ import {
   Calendar,
   Layers,
   ChevronRight,
-  FolderOpen
+  FolderOpen,
+  Edit3,
+  Trash2
 } from 'lucide-react';
 
 export default function AulaVirtualModule({ user }) {
   const [aulas, setAulas] = useState([]);
+  const [fichas, setFichas] = useState([]);
   const [selectedAula, setSelectedAula] = useState(null);
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState(null);
 
   // Modales
+  const [showAulaModal, setShowAulaModal] = useState(false);
+  const [editingAulaId, setEditingAulaId] = useState(null);
   const [showUnitModal, setShowUnitModal] = useState(false);
   const [showMaterialModal, setShowMaterialModal] = useState(false);
   const [showActivityModal, setShowActivityModal] = useState(false);
@@ -35,6 +40,7 @@ export default function AulaVirtualModule({ user }) {
   const [targetEntrega, setTargetEntrega] = useState(null);
 
   // Formularios
+  const [aulaForm, setAulaForm] = useState({ id_curso: '1', nombre: '', descripcion: '', estado: 'ACTIVA' });
   const [unitForm, setUnitForm] = useState({ titulo: '', descripcion: '' });
   const [materialForm, setMaterialForm] = useState({ titulo: '', descripcion: '', tipo: 'PDF', url_recurso: '', peso_mb: '2.5' });
   const [activityForm, setActivityForm] = useState({
@@ -49,16 +55,84 @@ export default function AulaVirtualModule({ user }) {
   const cargarAulas = async () => {
     try {
       setLoading(true);
-      const data = await api.aula.getAulas({ id_curso: 1 });
+      const [data, fchs] = await Promise.all([
+        api.aula.getAulas(),
+        api.academico.getFichas().catch(() => [])
+      ]);
       const lista = Array.isArray(data) ? data : [];
       setAulas(lista);
+      setFichas(Array.isArray(fchs) ? fchs : []);
       if (lista.length > 0) {
-        setSelectedAula(lista[0]);
+        setSelectedAula((prev) => (prev ? (lista.find((a) => a.id_aula === prev.id_aula) || lista[0]) : lista[0]));
+      } else {
+        setSelectedAula(null);
       }
     } catch (err) {
       console.error('Error al cargar aulas:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleOpenCrearAula = () => {
+    setEditingAulaId(null);
+    setAulaForm({
+      id_curso: fichas[0]?.id_curso ? String(fichas[0].id_curso) : '1',
+      nombre: '',
+      descripcion: '',
+      estado: 'ACTIVA'
+    });
+    setShowAulaModal(true);
+  };
+
+  const handleOpenEditarAula = () => {
+    if (!selectedAula) return;
+    setEditingAulaId(selectedAula.id_aula);
+    setAulaForm({
+      id_curso: String(selectedAula.id_curso || 1),
+      nombre: selectedAula.nombre || '',
+      descripcion: selectedAula.descripcion || '',
+      estado: selectedAula.estado || 'ACTIVA'
+    });
+    setShowAulaModal(true);
+  };
+
+  const handleGuardarAula = async (e) => {
+    e.preventDefault();
+    if (!aulaForm.nombre.trim()) return;
+    try {
+      if (editingAulaId) {
+        await api.aula.actualizarAula(editingAulaId, {
+          nombre: aulaForm.nombre.trim(),
+          descripcion: aulaForm.descripcion.trim(),
+          estado: aulaForm.estado
+        });
+        setFeedback({ type: 'success', message: 'Aula virtual actualizada exitosamente.' });
+      } else {
+        const res = await api.aula.crearAula({
+          id_curso: Number(aulaForm.id_curso),
+          nombre: aulaForm.nombre.trim(),
+          descripcion: aulaForm.descripcion.trim()
+        });
+        setFeedback({ type: 'success', message: 'Aula virtual creada exitosamente.' });
+        if (res?.aula) setSelectedAula(res.aula);
+      }
+      setShowAulaModal(false);
+      await cargarAulas();
+    } catch (err) {
+      setFeedback({ type: 'error', message: err.message || 'Error al guardar el aula virtual.' });
+    }
+  };
+
+  const handleEliminarAula = async () => {
+    if (!selectedAula) return;
+    try {
+      await api.aula.eliminarAula(selectedAula.id_aula);
+      setFeedback({ type: 'success', message: 'Aula virtual eliminada.' });
+      setSelectedAula(null);
+      await cargarAulas();
+    } catch (err) {
+      setFeedback({ type: 'error', message: err.message || 'Error al eliminar el aula virtual.' });
     }
   };
 
@@ -170,16 +244,81 @@ export default function AulaVirtualModule({ user }) {
           </p>
         </div>
 
-        {(user.rol === 'ADMIN' || user.rol === 'INSTRUCTOR') && selectedAula && (
-          <button
-            onClick={() => setShowUnitModal(true)}
-            className="px-4 py-2 bg-[#ee6018] hover:bg-[#d55212] text-white rounded-[3px] font-mono text-xs font-medium transition-colors flex items-center gap-2"
-          >
-            <Plus size={15} />
-            <span>Agregar Unidad Temática</span>
-          </button>
+        {(user.rol === 'ADMIN' || user.rol === 'INSTRUCTOR') && (
+          <div className="flex flex-wrap items-center gap-2">
+            {aulas.length > 0 && (
+              <select
+                value={selectedAula?.id_aula || ''}
+                onChange={(e) => {
+                  const found = aulas.find((a) => String(a.id_aula) === e.target.value);
+                  if (found) setSelectedAula(found);
+                }}
+                aria-label="Seleccionar aula virtual"
+                className="bg-[#101010] border border-[#3d3a39] rounded-[3px] px-3 py-2 text-xs text-[#eeeeee]"
+              >
+                {aulas.map((a) => (
+                  <option key={a.id_aula} value={a.id_aula}>{a.nombre}</option>
+                ))}
+              </select>
+            )}
+            <button
+              type="button"
+              onClick={handleOpenCrearAula}
+              className="px-3 py-2 bg-[#101010] hover:bg-[#3d3a39] border border-[#3d3a39] text-[#eeeeee] rounded-[3px] font-mono text-xs flex items-center gap-1.5"
+            >
+              <Plus size={14} />
+              <span>Nueva Aula</span>
+            </button>
+            {selectedAula && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleOpenEditarAula}
+                  className="px-3 py-2 bg-[#101010] hover:bg-[#3d3a39] border border-[#3d3a39] text-[#eeeeee] rounded-[3px] font-mono text-xs flex items-center gap-1.5"
+                >
+                  <Edit3 size={14} />
+                  <span>Editar Aula</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleEliminarAula}
+                  className="px-3 py-2 bg-[#101010] hover:bg-[#ef4444]/20 border border-[#ef4444]/40 text-[#ef4444] rounded-[3px] font-mono text-xs flex items-center gap-1.5"
+                >
+                  <Trash2 size={14} />
+                  <span>Eliminar</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowUnitModal(true)}
+                  className="px-4 py-2 bg-[#ee6018] hover:bg-[#d55212] text-white rounded-[3px] font-mono text-xs font-medium transition-colors flex items-center gap-2"
+                >
+                  <Plus size={15} />
+                  <span>Agregar Unidad Temática</span>
+                </button>
+              </>
+            )}
+          </div>
         )}
       </div>
+
+      {!loading && !selectedAula && (
+        <div className="bg-[#1d1a18] p-10 rounded-[10px] border border-[#3d3a39] text-center space-y-3">
+          <BookOpen size={32} className="mx-auto text-[#ee6018]" />
+          <h3 className="text-base font-medium text-[#eeeeee]">No hay aulas virtuales creadas aún</h3>
+          <p className="text-xs text-[#8c8682] max-w-md mx-auto">
+            Crea un aula virtual para organizar unidades temáticas, subir material de estudio y publicar actividades para tus aprendices.
+          </p>
+          {(user.rol === 'ADMIN' || user.rol === 'INSTRUCTOR') && (
+            <button
+              type="button"
+              onClick={handleOpenCrearAula}
+              className="px-4 py-2 bg-[#ee6018] text-white rounded-[3px] font-mono text-xs inline-flex items-center gap-2"
+            >
+              <Plus size={14} /> Crear Primera Aula Virtual
+            </button>
+          )}
+        </div>
+      )}
 
       {feedback && (
         <div className={`p-4 rounded-[6px] border flex items-center justify-between font-mono text-xs ${
@@ -637,6 +776,79 @@ export default function AulaVirtualModule({ user }) {
               <div className="flex justify-end gap-3 pt-3 border-t border-[#3d3a39]">
                 <button type="button" onClick={() => setShowEvalModal(false)} className="px-4 py-2 border border-[#3d3a39] text-[#8c8682] rounded-[3px] font-mono">Cancelar</button>
                 <button type="submit" className="px-4 py-2 bg-[#ee6018] text-white rounded-[3px] font-mono font-medium">Guardar Evaluación</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: CREAR / EDITAR AULA VIRTUAL */}
+      {showAulaModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+          <div className="bg-[#1d1a18] border border-[#3d3a39] rounded-[10px] max-w-md w-full p-6 space-y-4">
+            <div className="flex justify-between items-center border-b border-[#3d3a39] pb-3">
+              <h3 className="text-base font-medium text-[#eeeeee]">
+                {editingAulaId ? 'Editar Aula Virtual' : 'Crear Nueva Aula Virtual'}
+              </h3>
+              <button type="button" onClick={() => setShowAulaModal(false)} className="text-[#8c8682] hover:text-white"><X size={18} /></button>
+            </div>
+            <form onSubmit={handleGuardarAula} className="space-y-4 text-xs">
+              {!editingAulaId && (
+                <div>
+                  <label className="block text-[#8c8682] font-mono text-[10px] uppercase mb-1">Ficha / Curso *</label>
+                  <select
+                    value={aulaForm.id_curso}
+                    onChange={(e) => setAulaForm({ ...aulaForm, id_curso: e.target.value })}
+                    className="w-full bg-[#101010] border border-[#3d3a39] rounded-[4px] p-2 text-[#eeeeee] outline-none"
+                  >
+                    {fichas.length === 0 ? (
+                      <option value="1">Ficha #1 (ADSO 3413988)</option>
+                    ) : fichas.map((f) => (
+                      <option key={f.id_curso} value={f.id_curso}>{f.nombre}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              <div>
+                <label className="block text-[#8c8682] font-mono text-[10px] uppercase mb-1">Nombre del Aula *</label>
+                <input
+                  type="text"
+                  required
+                  value={aulaForm.nombre}
+                  onChange={(e) => setAulaForm({ ...aulaForm, nombre: e.target.value })}
+                  placeholder="Ej: Aula Virtual ADSO 3413988 - Desarrollo Web"
+                  className="w-full bg-[#101010] border border-[#3d3a39] rounded-[4px] p-2 text-[#eeeeee] outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-[#8c8682] font-mono text-[10px] uppercase mb-1">Descripción</label>
+                <textarea
+                  rows="3"
+                  value={aulaForm.descripcion}
+                  onChange={(e) => setAulaForm({ ...aulaForm, descripcion: e.target.value })}
+                  placeholder="Descripción del entorno virtual de aprendizaje..."
+                  className="w-full bg-[#101010] border border-[#3d3a39] rounded-[4px] p-2 text-[#eeeeee] outline-none"
+                />
+              </div>
+              {editingAulaId && (
+                <div>
+                  <label className="block text-[#8c8682] font-mono text-[10px] uppercase mb-1">Estado</label>
+                  <select
+                    value={aulaForm.estado}
+                    onChange={(e) => setAulaForm({ ...aulaForm, estado: e.target.value })}
+                    className="w-full bg-[#101010] border border-[#3d3a39] rounded-[4px] p-2 text-[#eeeeee] outline-none"
+                  >
+                    <option value="ACTIVA">ACTIVA</option>
+                    <option value="INACTIVA">INACTIVA</option>
+                    <option value="ARCHIVADA">ARCHIVADA</option>
+                  </select>
+                </div>
+              )}
+              <div className="flex justify-end gap-3 pt-3 border-t border-[#3d3a39]">
+                <button type="button" onClick={() => setShowAulaModal(false)} className="px-4 py-2 border border-[#3d3a39] text-[#8c8682] rounded-[3px] font-mono">Cancelar</button>
+                <button type="submit" className="px-4 py-2 bg-[#ee6018] text-white rounded-[3px] font-mono font-medium">
+                  {editingAulaId ? 'Guardar Cambios' : 'Crear Aula'}
+                </button>
               </div>
             </form>
           </div>
