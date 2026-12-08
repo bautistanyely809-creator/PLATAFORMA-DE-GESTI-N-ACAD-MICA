@@ -133,31 +133,35 @@ export default function EvidenciasModule({ user }) {
     loadEvidencias();
   }, []);
 
-  // Clasificar evidencias en pestañas exclusivas para que al calificarse pasen de Publicadas a su pestaña respectiva
+  // Clasificar evidencias y filtrar sus entregas para que cada pestaña cumpla exactamente su función
   const clasificarEvidencias = () => {
     const publicadas = [];
+    const entregadas = [];
     const noAprobadas = [];
     const aprobadas = [];
     const correccion = [];
 
     evidencias.forEach((ev) => {
-      const entregas = ev.entregas || [];
-      const ultima = entregas[0];
-      if (!ultima || ultima.estado === 'ENTREGADA' || ultima.estado === 'EN_REVISION' || ultima.estado === 'PUBLICADA') {
-        publicadas.push(ev);
-      } else if (ultima.estado === 'NO_APROBADA') {
-        noAprobadas.push(ev);
-      } else if (ultima.estado === 'APROBADA') {
-        aprobadas.push(ev);
-      } else if (ultima.estado === 'REQUIERE_CORRECCION') {
-        correccion.push(ev);
-      } else {
-        publicadas.push(ev);
+      const todasEntregas = ev.entregas || [];
+      if (todasEntregas.length === 0) {
+        publicadas.push({ ...ev, entregas: [] });
+        return;
       }
+
+      const entPendientes = todasEntregas.filter((e) => e.estado === 'ENTREGADA' || e.estado === 'EN_REVISION' || e.estado === 'PUBLICADA');
+      const entAprobadas = todasEntregas.filter((e) => e.estado === 'APROBADA');
+      const entNoAprobadas = todasEntregas.filter((e) => e.estado === 'NO_APROBADA');
+      const entCorreccion = todasEntregas.filter((e) => e.estado === 'REQUIERE_CORRECCION');
+
+      if (entPendientes.length > 0) entregadas.push({ ...ev, entregas: entPendientes });
+      if (entAprobadas.length > 0) aprobadas.push({ ...ev, entregas: entAprobadas });
+      if (entNoAprobadas.length > 0) noAprobadas.push({ ...ev, entregas: entNoAprobadas });
+      if (entCorreccion.length > 0) correccion.push({ ...ev, entregas: entCorreccion });
     });
 
     return {
       PUBLICADA: publicadas,
+      ENTREGADA: entregadas,
       NO_APROBADA: noAprobadas,
       APROBADA: aprobadas,
       REQUIERE_CORRECCION: correccion
@@ -345,8 +349,9 @@ export default function EvidenciasModule({ user }) {
           <Filter size={14} className="text-[var(--text-secondary)] mr-1" />
           {[
             { id: 'PUBLICADA', label: 'Publicadas / Pendientes', count: gruposEvidencias.PUBLICADA.length },
-            { id: 'NO_APROBADA', label: 'No Aprobadas', count: gruposEvidencias.NO_APROBADA.length },
+            { id: 'ENTREGADA', label: 'Entregadas', count: gruposEvidencias.ENTREGADA.length },
             { id: 'APROBADA', label: 'Aprobadas', count: gruposEvidencias.APROBADA.length },
+            { id: 'NO_APROBADA', label: 'No Aprobadas', count: gruposEvidencias.NO_APROBADA.length },
             { id: 'REQUIERE_CORRECCION', label: 'Requiere Corrección', count: gruposEvidencias.REQUIERE_CORRECCION.length }
           ].map(tab => {
             const active = filtroEstado === tab.id;
