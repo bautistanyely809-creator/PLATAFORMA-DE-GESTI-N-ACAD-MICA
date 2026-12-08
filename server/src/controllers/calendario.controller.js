@@ -45,7 +45,71 @@ exports.getEventos = async (req, res) => {
       orderBy: { fecha_inicio: 'asc' }
     });
 
-    res.json(eventos);
+    // Incluir también trabajos / evidencias publicadas por el instructor
+    let eventosEvidencias = [];
+    if (!categoria || categoria === 'TODAS' || categoria === 'ENTREGA') {
+      const evWhere = { fecha_limite: { not: null } };
+      if (id_curso) evWhere.id_curso = Number(id_curso);
+      const evidencias = await prisma.evidencia.findMany({
+        where: evWhere,
+        include: {
+          curso: { select: { id_curso: true, nombre: true } },
+          rap: { include: { competencia: { select: { nombre: true } } } }
+        },
+        orderBy: { fecha_limite: 'asc' }
+      });
+
+      eventosEvidencias = evidencias.map((ev) => ({
+        id_evento: `ev-${ev.id_evidencia}`,
+        titulo: `Trabajo: ${ev.nombre}`,
+        descripcion: ev.instrucciones || ev.descripcion || `Actividad evaluativa (${ev.porcentaje}%).`,
+        categoria: 'ENTREGA',
+        fecha_inicio: ev.fecha_limite,
+        fecha_fin: ev.fecha_limite,
+        hora_inicio: '23:59',
+        hora_fin: '23:59',
+        ubicacion: 'Plataforma EDUNOVA · Evidencias',
+        estado: 'PROGRAMADO',
+        curso: ev.curso,
+        es_trabajo: true
+      }));
+    }
+
+    // Incluir planes de recuperación con fecha límite
+    let eventosRecuperaciones = [];
+    if (!categoria || categoria === 'TODAS' || categoria === 'EVALUACION') {
+      const recuperaciones = await prisma.recuperacion.findMany({
+        where: { fecha_limite: { not: null } },
+        include: {
+          rap: { select: { nombre: true } },
+          instructor: { include: { usuario: { select: { nombre: true, apellido: true } } } },
+          inscripcion: { include: { curso: { select: { id_curso: true, nombre: true } } } }
+        },
+        orderBy: { fecha_limite: 'asc' }
+      });
+
+      eventosRecuperaciones = recuperaciones.map((rec) => ({
+        id_evento: `rec-${rec.id_recuperacion}`,
+        titulo: `Recuperación: ${rec.actividad_refuerzo}`,
+        descripcion: `Plan de mejoramiento para ${rec.rap?.nombre || 'RAP'}. Estado: ${rec.estado}.`,
+        categoria: 'EVALUACION',
+        fecha_inicio: rec.fecha_limite,
+        fecha_fin: rec.fecha_limite,
+        hora_inicio: '18:00',
+        hora_fin: '20:00',
+        ubicacion: 'Seguimiento Académico · Recuperaciones',
+        estado: 'PROGRAMADO',
+        instructor: rec.instructor,
+        curso: rec.inscripcion?.curso || null,
+        es_trabajo: true
+      }));
+    }
+
+    const todos = [...eventos, ...eventosEvidencias, ...eventosRecuperaciones].sort(
+      (a, b) => new Date(a.fecha_inicio) - new Date(b.fecha_inicio)
+    );
+
+    res.json(todos);
   } catch (error) {
     console.error('Error al consultar eventos:', error);
     res.status(500).json({ message: 'Error interno al consultar el calendario', error: error.message });

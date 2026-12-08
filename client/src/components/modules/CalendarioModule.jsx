@@ -18,12 +18,12 @@ import {
 } from 'lucide-react';
 
 const CATEGORIAS = [
-  { id: 'TODAS', label: 'Todas las Categorías', color: 'bg-[#8c8682]' },
-  { id: 'CLASE', label: 'Sesión Presencial / Clase', color: 'bg-[#a0ca92] text-[#101010]' },
-  { id: 'EVALUACION', label: 'Evaluación Técnica', color: 'bg-[#ee6018] text-white' },
-  { id: 'ENTREGA', label: 'Fecha Límite Entrega', color: 'bg-[#38bdf8] text-[#101010]' },
-  { id: 'INSTITUCIONAL', label: 'Comité Institucional', color: 'bg-[#c084fc] text-[#101010]' },
-  { id: 'RESERVA_AMBIENTE', label: 'Reserva de Ambiente', color: 'bg-[#facc15] text-[#101010]' }
+  { id: 'TODAS', label: 'Todas las Categorías', color: 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100' },
+  { id: 'CLASE', label: 'Sesión / Clase', color: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200' },
+  { id: 'EVALUACION', label: 'Evaluación / Recuperación', color: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200' },
+  { id: 'ENTREGA', label: 'Trabajos y Evidencias', color: 'bg-sky-100 text-sky-800 dark:bg-sky-900/60 dark:text-sky-200' },
+  { id: 'INSTITUCIONAL', label: 'Comité Institucional', color: 'bg-violet-100 text-violet-800 dark:bg-violet-900/60 dark:text-violet-200' },
+  { id: 'RESERVA_AMBIENTE', label: 'Reserva de Ambiente', color: 'bg-teal-100 text-teal-800 dark:bg-teal-900/60 dark:text-teal-200' }
 ];
 
 export default function CalendarioModule({ user }) {
@@ -271,7 +271,7 @@ export default function CalendarioModule({ user }) {
             {calendarDays.map((dia, idx) => {
               if (!dia) {
                 return (
-                  <div key={`empty-${idx}`} className="h-28 bg-[#101010]/30 rounded-[4px] border border-dashed border-[#3d3a39]/30"></div>
+                  <div key={`empty-${idx}`} className="h-28 bg-slate-100/70 dark:bg-slate-800/35 rounded-lg border border-dashed border-slate-300/70 dark:border-slate-700/50"></div>
                 );
               }
 
@@ -281,21 +281,21 @@ export default function CalendarioModule({ user }) {
               return (
                 <div
                   key={dia.toISOString()}
-                  className={`min-h-[110px] p-2 rounded-[4px] border transition-colors flex flex-col justify-between ${
+                  className={`min-h-[112px] p-2 rounded-lg border transition-colors flex flex-col justify-between ${
                     isToday
-                      ? 'bg-[#101010] border-[#ee6018] shadow-sm'
-                      : 'bg-[#101010]/70 border-[#3d3a39] hover:border-[#4d4947]'
+                      ? 'bg-indigo-50/80 dark:bg-[#262C40] border-2 border-[#4056A1] dark:border-[#8F9FE8] shadow-sm'
+                      : 'bg-white dark:bg-[#1E2230] border-slate-200 dark:border-slate-700/70 hover:border-[#4056A1] dark:hover:border-[#8F9FE8]'
                   }`}
                 >
                   <div className="flex justify-between items-center text-xs font-mono">
-                    <span className={`w-5 h-5 flex items-center justify-center rounded-full ${
-                      isToday ? 'bg-[#ee6018] text-white font-bold' : 'text-[#8c8682]'
+                    <span className={`w-6 h-6 flex items-center justify-center rounded-full font-semibold ${
+                      isToday ? 'bg-[#4056A1] dark:bg-[#8F9FE8] text-white dark:text-[#171923]' : 'text-slate-700 dark:text-slate-200'
                     }`}>
                       {dia.getDate()}
                     </span>
                     {diaEventos.length > 0 && (
-                      <span className="text-[10px] text-[#8c8682]">
-                        {diaEventos.length} ev
+                      <span className="text-[10px] font-semibold text-[#4056A1] dark:text-[#8F9FE8]">
+                        {diaEventos.length} act.
                       </span>
                     )}
                   </div>
@@ -305,14 +305,14 @@ export default function CalendarioModule({ user }) {
                       <button
                         key={ev.id_evento}
                         onClick={() => setSelectedEvento(ev)}
-                        className={`w-full text-left p-1 rounded-[2px] text-[10px] font-sans truncate transition-opacity hover:opacity-80 block ${getBadgeColor(ev.categoria)}`}
+                        className={`w-full text-left px-1.5 py-1 rounded text-[10px] font-medium truncate transition-opacity hover:opacity-85 block ${getBadgeColor(ev.categoria)}`}
                         title={`${ev.titulo} (${ev.hora_inicio || ''})`}
                       >
                         {ev.hora_inicio ? `${ev.hora_inicio} ` : ''}{ev.titulo}
                       </button>
                     ))}
                     {diaEventos.length > 3 && (
-                      <p className="text-[9px] text-[#8c8682] text-center">+{diaEventos.length - 3} más</p>
+                      <p className="text-[9px] text-slate-500 dark:text-slate-400 text-center">+{diaEventos.length - 3} más</p>
                     )}
                   </div>
                 </div>
