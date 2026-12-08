@@ -376,3 +376,38 @@ exports.editarEntrega = async (req, res) => {
   }
 };
 
+// 8. Vista previa segura de archivos subidos (.docx, .txt, .csv, .md, .json)
+exports.previewArchivo = async (req, res) => {
+  try {
+    const { url } = req.query;
+    if (!url || !url.startsWith('/uploads/evidencias/')) {
+      return res.status(400).json({ message: 'Ruta de archivo inválida para vista previa local.' });
+    }
+
+    const fileName = path.basename(url);
+    const fullPath = path.join(__dirname, '../../uploads/evidencias', fileName);
+
+    if (!fs.existsSync(fullPath)) {
+      return res.status(404).json({
+        message: 'El archivo físico no se encuentra en el servidor local. Vuelve a subirlo o usa su enlace externo.'
+      });
+    }
+
+    const ext = path.extname(fileName).toLowerCase();
+    if (ext === '.docx') {
+      const mammoth = require('mammoth');
+      const result = await mammoth.convertToHtml({ path: fullPath });
+      return res.json({ tipo: 'html', html: result.value, nombre: fileName });
+    }
+
+    if (['.txt', '.md', '.csv', '.json', '.log'].includes(ext)) {
+      const text = fs.readFileSync(fullPath, 'utf8');
+      return res.json({ tipo: 'text', text, nombre: fileName });
+    }
+
+    return res.json({ tipo: 'direct', url, nombre: fileName });
+  } catch (error) {
+    res.status(500).json({ message: 'No se pudo generar la vista previa del archivo', error: error.message });
+  }
+};
+

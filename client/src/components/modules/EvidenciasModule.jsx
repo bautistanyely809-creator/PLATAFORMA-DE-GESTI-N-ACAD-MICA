@@ -33,6 +33,43 @@ export default function EvidenciasModule({ user }) {
   const [editingEntregaId, setEditingEntregaId] = useState(null);
   const [calificarModalOpen, setCalificarModalOpen] = useState(false);
   const [previewEntrega, setPreviewEntrega] = useState(null);
+  const [previewData, setPreviewData] = useState(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewError, setPreviewError] = useState('');
+
+  const getUploadOrigin = (url = '') => {
+    if (!url) return { label: 'Sin archivo', type: 'none' };
+    if (url.startsWith('/uploads')) return { label: 'Equipo Local', type: 'local' };
+    if (/drive\.google\.com|docs\.google\.com/i.test(url)) return { label: 'Google Drive', type: 'gdrive' };
+    if (/github\.com/i.test(url)) return { label: 'GitHub', type: 'github' };
+    if (/onedrive|1drv\.ms|sharepoint/i.test(url)) return { label: 'OneDrive', type: 'onedrive' };
+    return { label: 'Enlace Web', type: 'web' };
+  };
+
+  const getGoogleDriveEmbedUrl = (url = '') => {
+    const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+    if (match) return `https://drive.google.com/file/d/${match[1]}/preview`;
+    return url.replace('/view', '/preview').replace('/edit', '/preview');
+  };
+
+  const handleOpenPreview = async (ent) => {
+    setPreviewEntrega(ent);
+    setPreviewData(null);
+    setPreviewError('');
+    const url = ent?.archivo_url || '';
+    const nombre = ent?.archivo_nombre || '';
+    if (url.startsWith('/uploads/evidencias/') && /\.(docx|txt|md|csv|json|log)$/i.test(nombre || url)) {
+      setPreviewLoading(true);
+      try {
+        const res = await api.evidencias.previewArchivo(url);
+        setPreviewData(res);
+      } catch (err) {
+        setPreviewError(err.message || 'No se pudo cargar la vista previa del documento.');
+      } finally {
+        setPreviewLoading(false);
+      }
+    }
+  };
 
   // Estados seleccionados
   const [selectedEvidencia, setSelectedEvidencia] = useState(null);
@@ -458,10 +495,13 @@ export default function EvidenciasModule({ user }) {
                               <span className="text-[#ee6018] font-bold">v{ent.version}</span>
                               <span className="text-[#eeeeee] font-medium">{ent.archivo_nombre}</span>
                               {ent.archivo_url && (
-                                <div className="inline-flex items-center gap-2">
+                                <div className="inline-flex items-center gap-2 flex-wrap">
+                                  <span className="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-[10px] font-medium text-[var(--text-secondary)]">
+                                    {getUploadOrigin(ent.archivo_url).label}
+                                  </span>
                                   <button
                                     type="button"
-                                    onClick={() => setPreviewEntrega(ent)}
+                                    onClick={() => handleOpenPreview(ent)}
                                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[var(--brand-light)] text-[var(--brand-primary)] hover:opacity-80 text-[10px] font-medium"
                                   >
                                     <Eye size={11} /> Ver Archivo
@@ -799,7 +839,7 @@ export default function EvidenciasModule({ user }) {
                   {previewEntrega.archivo_nombre || 'Archivo de Evidencia'}
                 </h4>
                 <p className="text-xs text-[var(--text-secondary)]">
-                  Versión v{previewEntrega.version} · Subido el {new Date(previewEntrega.fecha_entrega).toLocaleString()}
+                  Versión v{previewEntrega.version} · Origen: <strong>{getUploadOrigin(previewEntrega.archivo_url).label}</strong> · Subido el {new Date(previewEntrega.fecha_entrega).toLocaleString()}
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -829,35 +869,65 @@ export default function EvidenciasModule({ user }) {
             </div>
 
             <div className="flex-1 overflow-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] min-h-[320px] flex items-center justify-center p-3">
-              {/\.(png|jpg|jpeg|webp|gif)$/i.test(previewEntrega.archivo_url || previewEntrega.archivo_nombre || '') ? (
+              {previewLoading ? (
+                <div className="text-center space-y-2 p-6 text-xs text-[var(--text-secondary)]">
+                  <RefreshCw size={22} className="animate-spin mx-auto text-[var(--brand-primary)]" />
+                  <p>Cargando vista previa del documento...</p>
+                </div>
+              ) : previewError ? (
+                <div className="text-center space-y-3 p-6 max-w-md">
+                  <AlertCircle size={32} className="mx-auto text-amber-500" />
+                  <p className="text-sm font-medium text-[var(--text-primary)]">{previewEntrega.archivo_nombre}</p>
+                  <p className="text-xs text-[var(--text-secondary)]">{previewError}</p>
+                </div>
+              ) : previewData?.tipo === 'html' ? (
+                <div
+                  className="w-full h-[65vh] overflow-auto bg-white text-slate-900 p-6 rounded-lg shadow-inner prose prose-sm max-w-none"
+                  dangerouslySetInnerHTML={{ __html: previewData.html || '<p>Documento vacío.</p>' }}
+                />
+              ) : previewData?.tipo === 'text' ? (
+                <pre className="w-full h-[65vh] overflow-auto bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 p-4 rounded-lg text-xs font-mono whitespace-pre-wrap">
+                  {previewData.text}
+                </pre>
+              ) : getUploadOrigin(previewEntrega.archivo_url).type === 'gdrive' ? (
+                <iframe
+                  src={getGoogleDriveEmbedUrl(previewEntrega.archivo_url)}
+                  title={previewEntrega.archivo_nombre}
+                  className="w-full h-[65vh] rounded border-0 bg-white"
+                  allow="autoplay"
+                />
+              ) : /\.(png|jpg|jpeg|webp|gif)$/i.test(previewEntrega.archivo_url || previewEntrega.archivo_nombre || '') ? (
                 <img
                   src={resolveFileUrl(previewEntrega.archivo_url)}
                   alt={previewEntrega.archivo_nombre}
                   className="max-h-[65vh] max-w-full object-contain rounded"
                 />
-              ) : /\.pdf$/i.test(previewEntrega.archivo_url || previewEntrega.archivo_nombre || '') ? (
+              ) : /\.pdf$/i.test(previewEntrega.archivo_url || previewEntrega.archivo_nombre || '') && previewEntrega.archivo_url?.startsWith('/uploads') ? (
                 <iframe
                   src={resolveFileUrl(previewEntrega.archivo_url)}
                   title={previewEntrega.archivo_nombre}
                   className="w-full h-[65vh] rounded border-0 bg-white"
                 />
               ) : (
-                <div className="text-center space-y-3 p-6">
+                <div className="text-center space-y-3 p-6 max-w-md">
                   <FileText size={36} className="mx-auto text-[var(--brand-primary)]" />
                   <p className="text-sm font-medium text-[var(--text-primary)]">
                     {previewEntrega.archivo_nombre}
                   </p>
                   <p className="text-xs text-[var(--text-secondary)]">
-                    Este formato ({(previewEntrega.archivo_nombre || '').split('.').pop()?.toUpperCase() || 'ARCHIVO'}) se visualiza descargándolo o abriéndolo en su aplicación correspondiente.
+                    Origen: <strong>{getUploadOrigin(previewEntrega.archivo_url).label}</strong>.{' '}
+                    {previewEntrega.archivo_url?.startsWith('http')
+                      ? `Enlace registrado: ${previewEntrega.archivo_url}`
+                      : `Formato (${(previewEntrega.archivo_nombre || '').split('.').pop()?.toUpperCase() || 'ARCHIVO'}) disponible para descarga.`}
                   </p>
                   <a
-                    href={previewEntrega.archivo_url}
-                    download={previewEntrega.archivo_nombre || true}
+                    href={resolveFileUrl(previewEntrega.archivo_url)}
+                    download={previewEntrega.archivo_url?.startsWith('/uploads') ? (previewEntrega.archivo_nombre || true) : undefined}
                     target="_blank"
                     rel="noreferrer"
                     className="edu-btn-primary px-4 py-2 text-xs inline-flex items-center gap-2"
                   >
-                    <Download size={14} /> Descargar / Abrir Archivo
+                    <Download size={14} /> {previewEntrega.archivo_url?.startsWith('http') ? 'Abrir Enlace Externo' : 'Descargar / Abrir Archivo'}
                   </a>
                 </div>
               )}
