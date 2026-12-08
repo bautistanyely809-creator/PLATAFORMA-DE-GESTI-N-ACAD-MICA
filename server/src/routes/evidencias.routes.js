@@ -4,6 +4,7 @@ const controller = require('../controllers/evidencias.controller');
 const { verifyToken, requireRole } = require('../middlewares/auth.middleware');
 
 router.get('/preview', controller.previewArchivo);
+router.get('/descargar/:id_entrega', controller.descargarArchivo);
 router.get('/curso/:id_curso', controller.getEvidenciasPorCurso);
 router.post('/', verifyToken, requireRole('INSTRUCTOR', 'ADMIN'), controller.crearEvidencia);
 router.put('/:id_evidencia', verifyToken, requireRole('INSTRUCTOR', 'ADMIN'), controller.actualizarEvidencia);

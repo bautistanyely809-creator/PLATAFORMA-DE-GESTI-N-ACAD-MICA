@@ -179,6 +179,7 @@ exports.entregarEvidencia = async (req, res) => {
         version: nuevaVersion,
         archivo_nombre: archivo_nombre || (archivo_url ? 'Enlace externo' : `Entrega_v${nuevaVersion}_Evidencia_${id_evidencia}`),
         archivo_url: savedFileUrl || archivo_url || null,
+        archivo_base64: archivo_base64 || null,
         comentario_aprendiz,
         estado: estadoInicial,
         fecha_entrega: new Date()
@@ -364,6 +365,7 @@ exports.editarEntrega = async (req, res) => {
       data: {
         ...(archivo_nombre && { archivo_nombre }),
         ...(savedFileUrl ? { archivo_url: savedFileUrl } : (archivo_url !== undefined ? { archivo_url } : {})),
+        ...(archivo_base64 && { archivo_base64 }),
         ...(comentario_aprendiz !== undefined && { comentario_aprendiz }),
         estado: 'ENTREGADA',
         fecha_entrega: new Date()
@@ -376,38 +378,91 @@ exports.editarEntrega = async (req, res) => {
   }
 };
 
-// 8. Vista previa segura de archivos subidos (.docx, .txt, .csv, .md, .json)
+// 8. Vista previa segura de archivos subidos (.docx, .txt, .csv, .md, .json) con respaldo en MySQL
 exports.previewArchivo = async (req, res) => {
   try {
-    const { url } = req.query;
+    const { url, id_entrega } = req.query;
     if (!url || !url.startsWith('/uploads/evidencias/')) {
       return res.status(400).json({ message: 'Ruta de archivo inválida para vista previa local.' });
     }
 
     const fileName = path.basename(url);
     const fullPath = path.join(__dirname, '../../uploads/evidencias', fileName);
+    let buffer = null;
 
-    if (!fs.existsSync(fullPath)) {
-      return res.status(404).json({
-        message: 'El archivo físico no se encuentra en el servidor local. Vuelve a subirlo o usa su enlace externo.'
+    if (fs.existsSync(fullPath)) {
+      buffer = fs.readFileSync(fullPath);
+    } else {
+      const entrega = await prisma.entregaEvidencia.findFirst({
+        where: id_entrega ? { id_entrega: Number(id_entrega) } : { archivo_url: url },
+        select: { archivo_base64: true }
+      });
+      if (entrega?.archivo_base64) {
+        const b64 = entrega.archivo_base64.includes(',') ? entrega.archivo_base64.split(',')[1] : entrega.archivo_base64;
+        buffer = Buffer.from(b64, 'base64');
+      }
+    }
+
+    if (!buffer) {
+      return res.json({
+        tipo: 'missing',
+        nombre: fileName,
+        mensaje: 'Este archivo fue subido antes de la actualización de almacenamiento persistente y ya no se encuentra en el disco. Vuelve a subir la entrega para visualizarlo en línea.'
       });
     }
 
     const ext = path.extname(fileName).toLowerCase();
     if (ext === '.docx') {
       const mammoth = require('mammoth');
-      const result = await mammoth.convertToHtml({ path: fullPath });
+      const result = await mammoth.convertToHtml({ buffer });
       return res.json({ tipo: 'html', html: result.value, nombre: fileName });
     }
 
     if (['.txt', '.md', '.csv', '.json', '.log'].includes(ext)) {
-      const text = fs.readFileSync(fullPath, 'utf8');
-      return res.json({ tipo: 'text', text, nombre: fileName });
+      return res.json({ tipo: 'text', text: buffer.toString('utf8'), nombre: fileName });
     }
 
     return res.json({ tipo: 'direct', url, nombre: fileName });
   } catch (error) {
     res.status(500).json({ message: 'No se pudo generar la vista previa del archivo', error: error.message });
+  }
+};
+
+// 9. Descarga resiliente (disco o respaldo base64 en MySQL)
+exports.descargarArchivo = async (req, res) => {
+  try {
+    const { id_entrega } = req.params;
+    const entrega = await prisma.entregaEvidencia.findUnique({
+      where: { id_entrega: Number(id_entrega) },
+      select: { archivo_nombre: true, archivo_url: true, archivo_base64: true }
+    });
+
+    if (!entrega) return res.status(404).json({ message: 'Entrega no encontrada' });
+
+    if (entrega.archivo_url && entrega.archivo_url.startsWith('http')) {
+      return res.redirect(entrega.archivo_url);
+    }
+
+    let buffer = null;
+    if (entrega.archivo_url && entrega.archivo_url.startsWith('/uploads/evidencias/')) {
+      const fullPath = path.join(__dirname, '../../uploads/evidencias', path.basename(entrega.archivo_url));
+      if (fs.existsSync(fullPath)) buffer = fs.readFileSync(fullPath);
+    }
+
+    if (!buffer && entrega.archivo_base64) {
+      const b64 = entrega.archivo_base64.includes(',') ? entrega.archivo_base64.split(',')[1] : entrega.archivo_base64;
+      buffer = Buffer.from(b64, 'base64');
+    }
+
+    if (!buffer) {
+      return res.status(404).json({ message: 'El archivo físico ya no está disponible en el servidor.' });
+    }
+
+    const nombre = entrega.archivo_nombre || 'evidencia_edunova';
+    res.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(nombre)}"`);
+    res.send(buffer);
+  } catch (error) {
+    res.status(500).json({ message: 'Error al descargar el archivo', error: error.message });
   }
 };
 

@@ -367,6 +367,7 @@ model EntregaEvidencia {
   version             Int                     @default(1)
   archivo_nombre      String?                 @db.VarChar(255)
   archivo_url         String?                 @db.VarChar(500)
+  archivo_base64      String?                 @db.Text
   comentario_aprendiz String?                 @db.Text
   estado              EstadoEvidencia         @default(ENTREGADA)
   calificacion        Decimal?                @db.Decimal(4, 2)

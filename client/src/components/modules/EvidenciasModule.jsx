@@ -61,10 +61,9 @@ export default function EvidenciasModule({ user }) {
     if (url.startsWith('/uploads/evidencias/') && /\.(docx|txt|md|csv|json|log)$/i.test(nombre || url)) {
       setPreviewLoading(true);
       try {
-        const res = await api.evidencias.previewArchivo(url);
+        const res = await api.evidencias.previewArchivo(url, ent?.id_entrega);
         setPreviewData(res);
       } catch (_) {
-        // Fallback silencioso a tarjeta de descarga/apertura sin mostrar Error 404
         setPreviewData(null);
         setPreviewError('');
       } finally {
@@ -509,7 +508,7 @@ export default function EvidenciasModule({ user }) {
                                     <Eye size={11} /> Ver Archivo
                                   </button>
                                   <a
-                                    href={resolveFileUrl(ent.archivo_url)}
+                                    href={ent.archivo_url.startsWith('/uploads') ? api.evidencias.descargarArchivoUrl(ent.id_entrega) : resolveFileUrl(ent.archivo_url)}
                                     download={ent.archivo_nombre || true}
                                     target="_blank"
                                     rel="noreferrer"
@@ -854,7 +853,7 @@ export default function EvidenciasModule({ user }) {
                   <Eye size={13} /> Abrir en pestaña
                 </a>
                 <a
-                  href={resolveFileUrl(previewEntrega.archivo_url)}
+                  href={previewEntrega.archivo_url?.startsWith('/uploads') ? api.evidencias.descargarArchivoUrl(previewEntrega.id_entrega) : resolveFileUrl(previewEntrega.archivo_url)}
                   download={previewEntrega.archivo_nombre || true}
                   className="edu-btn-primary px-3 py-1.5 text-xs flex items-center gap-1.5"
                 >
@@ -881,6 +880,16 @@ export default function EvidenciasModule({ user }) {
                   <AlertCircle size={32} className="mx-auto text-amber-500" />
                   <p className="text-sm font-medium text-[var(--text-primary)]">{previewEntrega.archivo_nombre}</p>
                   <p className="text-xs text-[var(--text-secondary)]">{previewError}</p>
+                </div>
+              ) : previewData?.tipo === 'missing' ? (
+                <div className="text-center space-y-3 p-6 max-w-md">
+                  <FileText size={36} className="mx-auto text-[var(--brand-primary)]" />
+                  <p className="text-sm font-medium text-[var(--text-primary)]">
+                    {previewEntrega.archivo_nombre}
+                  </p>
+                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                    {previewData.mensaje}
+                  </p>
                 </div>
               ) : previewData?.tipo === 'html' ? (
                 <div

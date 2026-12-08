@@ -137,7 +137,8 @@ export const api = {
     entregar: (id_evidencia, data) => request(`/evidencias/${id_evidencia}/entregar`, { method: 'POST', body: data }),
     editarEntrega: (id_entrega, data) => request(`/evidencias/entregas/${id_entrega}`, { method: 'PUT', body: data }),
     calificar: (id_entrega, data) => request(`/evidencias/entregas/${id_entrega}/calificar`, { method: 'POST', body: data }),
-    previewArchivo: (url) => request(`/evidencias/preview?url=${encodeURIComponent(url)}`)
+    previewArchivo: (url, id_entrega = '') => request(`/evidencias/preview?url=${encodeURIComponent(url)}${id_entrega ? `&id_entrega=${id_entrega}` : ''}`),
+    descargarArchivoUrl: (id_entrega) => `${API_BASE}/evidencias/descargar/${id_entrega}`
   },
 
   // =========================================================================
